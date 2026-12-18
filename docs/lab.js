@@ -1,0 +1,73 @@
+'use strict';
+const urls={
+ Turnitin:'https://www.turnitin.com/',ZeroGPT:'https://www.zerogpt.com/',GPTZero:'https://gptzero.me/',QuillBot:'https://quillbot.com/ai-content-detector',
+ Sapling:'https://sapling.ai/ai-content-detector',Pangram:'https://www.pangram.com/',
+ Copyleaks:'https://copyleaks.com/ai-content-detector',Scribbr:'https://www.scribbr.com/ai-detector/',
+ Grammarly:'https://www.grammarly.com/ai-detector',Originality:'https://originality.ai/ai-checker',Winston:'https://gowinston.ai/'};
+const localBridge=location.origin==='http://127.0.0.1:8074';
+let apiRecords=[],generation=0,auditPlan=null;
+function serviceLink(s){
+ return '<a href="'+urls[s]+'" target="_blank" rel="noopener noreferrer">'+s+' ↗</a>';
+}
+function compareInfo(){
+ const a=orig.value,b=rev.value,p=$('delta');
+ p.hidden=!a||!b;
+ if(p.hidden)return;
+ const info=Editor.details(a,b);
+ const same=info.same?'No wording change':info.retained+'% of original four-word sequences retained';
+ let msg=info.same?(info.identical?'The two texts are identical.':'Only the spacing, tabs or line breaks changed.'):'Each matching sequence counts once per occurrence. This compares wording, not authorship.';
+ if(info.amounts||!info.sameAmounts)msg+=' '+(info.sameAmounts?'All '+info.amounts+' numerical entries match, including repeats. '+(!info.ordered?'Check their new positions and any references.':'Check units and what each figure describes.'):'The numerical entries differ. Check for missing, extra or altered values.');
+ const plan=auditPlan;
+ if(plan&&plan.source===a&&snapshot===b&&plan.seen!=null)msg+=' Changed '+plan.changed+' of '+plan.seen+' eligible sentences. Protected or skipped '+plan.locked+' lines.';
+ if(plan&&plan.source===a&&snapshot===b&&plan.skipped)msg+=' '+plan.skipped+' neural passages failed review and used local edits or stayed unchanged.';
+ p.classList.toggle('warn',info.same||!info.sameAmounts);
+ p.innerHTML='<h2>'+esc(same)+'</h2><p>'+esc(msg)+'</p>';
+ if(plan?.log?.length&&plan.source===a&&snapshot===b)p.innerHTML+='<details><summary>Inspect automatic edits</summary>'+plan.log.map(e=>'<p><b>Line '+e.line+'</b><br><del>'+esc(e.before)+'</del><br>'+esc(e.after)+'</p>').join('')+'</details>';
+}
+function caution(){
+ const info=Editor.details(orig.value,rev.value);
+ const dense=s=>/\t|^Table\s+\d/im.test(s)||Draft.numbers(s).length>Draft.count(s)*.08;
+ $('domain').hidden=!(dense(orig.value)||dense(rev.value)||info.same&&rev.value);
+ $('domain').textContent=(info.same&&rev.value?'The drafts have identical wording. ':'')+(dense(orig.value)||dense(rev.value)?'This looks like a table or a figure-heavy report. The local models learned from short answers and can give near-zero readings even for generated financial reports. Use the source evidence.':'');
+}
+async function bridge(provider,text,signal){
+ if(!localBridge)throw Error('Use the optional local server.');
+ const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Draftscope':'1'},body:JSON.stringify({provider,text}),signal});
+ const out=await response.json();
+ if(!response.ok||out.error)throw Error(out.error||'Service unavailable.');
+ return out;
+}
+function showReadings(){
+ $('apiResults').innerHTML=apiRecords.length?asTable(['Service','Text','Measure','Response'],apiRecords.map(r=>[esc(r.provider),r.side,esc(r.result.metric),Object.entries(r.result).filter(([k])=>k!=='metric').map(([k,v])=>esc(k)+' '+esc(v)+'%').join(' · ')])):'';
+}
+function clearAPI(){apiRecords=[];generation++;showReadings()}
+async function labInit(){
+ for(const [id,box] of [['copyA',orig],['copyB',rev]])$(id).onclick=async()=>{
+  if(!box.value.trim())return toast('That draft is empty.');
+  try{await navigator.clipboard.writeText(box.value);toast('Copied. Paste only into a service approved for this document.')}
+  catch{page('write');diff(false);box.select();toast('Press Ctrl+C or Command+C to copy.')}
+ };
+ if(!localBridge)return;
+ try{
+  const res=await fetch('/api/status');if(!res.ok)return;
+  const status=await res.json();
+  if(status.model)$('mode').add(new Option('Ollama on device','ollama'));
+  if(!status.services?.length)return;
+  for(let service of status.services)if(Object.hasOwn(urls,service))$('provider').add(new Option(service,service));
+  $('apiPanel').hidden=false;
+  $('apiRun').onclick=async()=>{
+    const provider=$('provider').value,side=$('which').value,version=generation;
+    const text=(side==='Original'?orig:rev).value;
+    if(!text.trim())return toast('Add the selected text first.');
+    if(await ask('Send the '+side.toLowerCase()+' to '+provider+'?', 'This sends the entire selected draft, '+text.length.toLocaleString()+' characters, to '+provider+' using your server key. A scan can use paid credits. Only send approved material.',[['cancel','Cancel'],['ok','Run one scan']])!=='ok')return;
+    if(generation!==version)return;
+    $('apiRun').disabled=true;$('apiRun').textContent='Checking…';
+    try{
+      const result=await bridge(provider,text);
+      if(generation!==version)return toast('Draft changed. Result discarded.');
+      apiRecords.push({time:new Date().toISOString(),provider,side,result});manual=true;showReadings();
+    }catch(e){toast(e.message)}
+    finally{$('apiRun').disabled=false;$('apiRun').textContent='Run one scan'}
+  };
+ }catch{}
+}

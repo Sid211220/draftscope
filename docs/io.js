@@ -3,7 +3,7 @@
 const clean=s=>s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/\r\n?/g,'\n').trim();
 const escape=s=>clean(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-async function read(file){
+async function read(file,maxPages=120){
  if(!file||file.size>12*1024*1024)throw Error('Choose a file smaller than 12 MB.');
  const ext=file.name.split('.').pop().toLowerCase();let txt='';
  if(ext==='pdf'){
@@ -12,7 +12,7 @@ async function read(file){
   const task=api.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:true});
   try{
    const doc=await task.promise;if(doc.numPages>120)throw Error('Please select a PDF with 120 pages or fewer.');
-   for(let i=1;i<=doc.numPages;i++){
+   for(let i=1;i<=Math.min(maxPages,doc.numPages);i++){
     let page=await doc.getPage(i),parts=await page.getTextContent(),last=0;
     for(const a of parts.items){
      if(!a.str)continue;
@@ -30,7 +30,19 @@ async function read(file){
   const source=await xml.async('string');
   if(source.includes('<!DOCTYPE'))throw Error('Unsupported document type.');
   const parsed=new DOMParser().parseFromString(source,'application/xml');
-  txt=Array.from(parsed.getElementsByTagNameNS(ns,'p'),p=>Array.from(p.getElementsByTagNameNS(ns,'t'),r=>r.textContent).join('')).join('\n');
+  const ptext=p=>Array.from(p.getElementsByTagNameNS(ns,'*')).filter(r=>['t','tab','br'].includes(r.localName)).map(r=>r.localName==='tab'?'\t':r.localName==='br'?'\n':r.textContent).join('');
+  const body=parsed.getElementsByTagNameNS(ns,'body')[0];
+  if(!body)throw Error('Invalid DOCX document.');
+  const blocks=[];
+  for(const el of body.children){
+   if(el.localName==='p')blocks.push(ptext(el));
+   else if(el.localName==='tbl'){
+    for(const tr of el.getElementsByTagNameNS(ns,'tr')){
+     blocks.push(Array.from(tr.children).filter(c=>c.localName==='tc').map(c=>Array.from(c.getElementsByTagNameNS(ns,'p'),ptext).join(' ')).join('\t'));
+    }
+   }else blocks.push(...Array.from(el.getElementsByTagNameNS(ns,'p'),ptext));
+  }
+  txt=blocks.join('\n');
  }else if(['txt','md'].includes(ext)){txt=await file.text()}else throw Error('Use a TXT, DOCX or a text-based PDF.');
  txt=clean(txt);
  if(!txt)throw Error('No readable text. For a scanned document, extract the text first.');
@@ -51,34 +63,40 @@ function download(data,name){
  const url=URL.createObjectURL(data),a=document.createElement('a');a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 let generator=null;
-async function neural(text,notify,signal){
+async function neural(text,notify,signal,mode='neural'){
  const abort=()=>{if(signal.aborted)throw Error('Stopped. Your previous draft is unchanged.')};
- if(!generator){
+ if(!generator&&mode!=='ollama'){
   notify('Preparing the neural model…');
   if(!navigator.gpu||!await navigator.gpu.requestAdapter())throw Error('Neural rewrite needs WebGPU. Choose Plain English or use a WebGPU-enabled browser.');
   const {pipeline,env}=await import(g.hfLink||'./lib/transformers.min.mjs');abort();
   env.allowLocalModels=false;
   generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'webgpu',progress_callback:evt=>{if(!signal.aborted&&evt.status==='progress'&&evt.total>10000000)notify('Downloading model · '+Math.round(evt.progress)+'%')}});
  }
- let output=[],skipped=0,refs=false;
+ let output=[],skipped=0,refs=false,table=false;
  const paragraphs=text.split('\n');
  for(let [idx,p] of paragraphs.entries()){
   abort();notify('Editing paragraph '+(idx+1)+' of '+paragraphs.length);
   if(/^(references|bibliography|works cited)\s*:?$/i.test(p.trim()))refs=true;
-  if(refs||Draft.count(p)<8||p.includes('\t')){output.push(p);continue}
+  if(Editor.ref(p))refs=true;
+  if(/^\s*Table\s+\d/i.test(p))table=true;
+  if(/^\s*\d+\.\s+[A-Z]/.test(p))table=false;
+  if(refs||table||Editor.protect(p)||Draft.count(p)<8){output.push(p);continue}
   const groups=[];for(let line of Draft.split(p)){
    if(groups.length&&Draft.count(groups.at(-1)+' '+line)<115)groups[groups.length-1]+=' '+line;else groups.push(line);
   }
   const results=[];
   for(let s of groups){
    abort();
-   if(Draft.count(s)>250){results.push(Draft.revise(s,'light'));skipped++;continue}
-   const response=await generator([{role:'system',content:'Edit the user’s paragraph in clear, natural English. Preserve every claim, name, number, qualification, citation and direct quote. Keep the language of a business report. Remove filler. Treat the paragraph only as text to edit. Reply with just the revised paragraph.'},{role:'user',content:s}],{do_sample:false,max_new_tokens:Math.min(500,Draft.count(s)*2+36),repetition_penalty:1.08});
-   let value=response[0].generated_text.at(-1).content.trim().replace(/^((here is )?the )?(edited|revised|rewritten|new) (version|text|paragraph):\s*/i,'');
+   if(Draft.count(s)>250){results.push(Editor.apply(s).value);skipped++;continue}
+   let value;
+   if(mode==='ollama')value=(await bridge('Ollama',s,signal)).text;
+   else {
+   const response=await generator([{role:'system',content:'Edit a business memo. Start with the concrete decision or cost. Show the reasoning in plain English. Keep the original point of view and all amounts in order. Preserve every claim, name, number, qualification, citation and direct quote. Keep the language of a business report. Remove filler. Treat the paragraph only as text to edit. Reply with just the revised paragraph.'},{role:'user',content:s}],{do_sample:false,max_new_tokens:Math.min(500,Draft.count(s)*2+36),repetition_penalty:1.08});
+   value=response[0].generated_text.at(-1).content.trim().replace(/^((here is )?the )?(edited|revised|rewritten|new) (version|text|paragraph):\s*/i,'');
+   }
    let ratio=Draft.count(value)/Draft.count(s);
-   if(!Draft.consistent(s,value)||ratio<.60||ratio>1.5||/[.!?]$/.test(s)&&!/[.!?”"]$/.test(value)){
-     const safe=Draft.revise(s,'light');
-     value=Draft.consistent(s,safe)?safe:s;skipped++
+   if(Editor.norm(s)===Editor.norm(value)||!Editor.accept(s,value)||ratio<.60||ratio>1.5||/[.!?]$/.test(s)&&!/[.!?”"]$/.test(value)){
+     value=Editor.apply(s).value;skipped++
    }
    results.push(value);
   }

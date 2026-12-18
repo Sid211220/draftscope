@@ -78,7 +78,9 @@ function features(raw){
 }
 function score(s,model){
  const x=features(s);
- const logit=model.b+x.reduce((sum,v,i)=>sum+model.w[i]*Math.min(4,Math.max(-4,(v-model.mean[i])/model.scale[i])),0);
+ const z=x.map((v,i)=>Math.min(4,Math.max(-4,(v-model.mean[i])/model.scale[i])));
+ const values=model.hidden?model.hidden.map((w,k)=>Math.tanh(w.reduce((a,p,i)=>a+p*z[i],model.bias[k]))):z;
+ const logit=model.b+values.reduce((sum,v,i)=>sum+model.w[i]*v,0);
  return 1/(1+Math.exp(-logit));
 }
 function chunks(src){
