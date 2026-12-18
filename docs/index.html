@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Draftscope · Writing lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%233a54cf'/%3E%3Cpath fill='white' d='M9 11h23l-7 5H9zm0 8h19l-7 5H9zm0 8h12l-7 5H9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="lib/icons.js"></script><script src="lib/jszip.min.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="io.js"></script><script src="sample.js"></script><script src="board-memory.js"></script><script src="board.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#3d53d6"/><path fill="#fff" d="M9 10h23l-7 5H9zm0 8h19l-7 5H9zm0 8h12l-7 5H9z"/></svg>Draftscope</div>
+<nav aria-label="Main"><button data-page="write" class="active"><i data-i="PencilLine"></i>Rewrite</button><button data-page="scores"><i data-i="ChartColumn"></i>Compare scores</button><button data-page="method"><i data-i="BookOpen"></i>Model notes</button></nav>
+<div class="private" title="Drafts are kept in this browser tab."><i data-i="ShieldCheck"></i>Local processing</div>
+</div></header>
+<main class="wrap">
+<section id="write">
+<div class="title"><div><h1>Report rewriter</h1><p>Revise English prose and see how the same detectors respond to both drafts.</p></div>
+<div class="row actions"><button id="example" class="quiet"><i data-i="FlaskConical"></i>Load sample</button><button id="import" class="outline"><i data-i="Upload"></i>Import file</button><input type="file" id="file" accept=".txt,.docx,.pdf,.md" hidden></div></div>
+<div id="workspace" class="paper">
+<div class="work">
+<div class="pane left">
+<div class="panehead"><h2><i data-i="FileText"></i>Original</h2><span id="origin" class="tag"></span><div class="spacer"></div><span id="leftcount" class="meta"></span><button id="clear" class="icon" title="Clear workspace" aria-label="Clear workspace"><i data-i="Trash2"></i></button></div>
+<div class="editing"><textarea id="source" aria-label="Original text" spellcheck="false" placeholder="Paste your report here or drop in a TXT, DOCX or PDF file."></textarea></div>
+</div>
+<div class="pane right">
+<div class="panehead"><h2><i data-i="SquarePen"></i>Revision</h2><div class="spacer"></div><span id="rightcount" class="meta"></span><button id="copy" class="icon" title="Copy revision" aria-label="Copy revision" disabled><i data-i="Copy"></i></button><button id="export" class="icon" title="Download revision" aria-label="Download revision" disabled><i data-i="Download"></i></button></div>
+<div class="editing"><textarea id="target" spellcheck="false" aria-label="Revised text"></textarea>
+<div class="empty" id="empty">
+<svg viewBox="0 0 190 125" width="166" aria-hidden="true">
+<ellipse cx="94" cy="113" rx="67" ry="6" fill="#edf0fa"/>
+<g transform="rotate(-13 84 65)"><rect x="47" y="19" width="74" height="87" rx="7" fill="#dfe5ff" stroke="#9dacef" stroke-width="1.6"/><path d="M58 32h43m-43 8h46m-46 9h32" fill="none" stroke="#abb8f9" stroke-width="3" stroke-linecap="round"/></g>
+<g transform="rotate(8 94 71)"><path d="M72 12h47l15 15v73q0 8-8 8H72q-8 0-8-8V20q0-8 8-8" fill="white" stroke="#7b91ed" stroke-width="1.6"/><path d="M119 12v11q0 5 5 5h10" fill="#e7ebff" stroke="#7b91ed" stroke-width="1.6"/><path d="M78 37h23" stroke="#435bd6" stroke-width="5" stroke-linecap="round"/><path d="M78 50h40m-40 10h43m-43 10h29m-29 10h36m-36 10h20" stroke="#ccd5fd" stroke-width="3.6" stroke-linecap="round"/></g>
+<g transform="rotate(35 135 72)"><rect x="128" y="28" width="15" height="65" rx="5" fill="#5369eb" stroke="#283ba5" stroke-width="1.5"/><path d="M128 39h15v6h-15z" fill="#f0f3ff" stroke="#283ba5" stroke-width="1.5"/><path d="M128 90h15l-7.5 18z" fill="#ffe6ac" stroke="#283ba5" stroke-width="1.5"/><path d="M132 101h7l-3.5 8z" fill="#263687"/><path d="M132 48v37" stroke="#99abff" stroke-width="2"/></g>
+<path d="M31 18l2 8 8 2-8 2-2 8-2-8-8-2 8-2zm127-5 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f0ae44"/><circle cx="26" cy="73" r="3.2" fill="#9cabf3"/><circle cx="165" cy="89" r="2.7" fill="#7287ea"/>
+</svg>
+<strong id="emptyTitle">Your revision will appear here</strong><span id="emptyText">Choose an editing mode and select Rewrite text.</span>
+</div><div id="diff" hidden></div></div>
+</div>
+</div>
+<div class="bar"><div class="settings"><label for="mode">Editing mode</label><div class="select"><select id="mode"><option value="board">Board memo</option><option value="plain">Plain English</option><option value="light">Light edit</option><option value="neural">Neural rewrite</option></select><i data-i="ChevronDown"></i></div></div>
+<div id="status" class="muted" role="status"></div>
+<div class="row buttons"><button id="changes" hidden class="quiet"><i data-i="Split"></i><span>Show edits</span></button><button id="cancel" hidden class="outline">Stop</button><button class="primary" id="rewrite"><i data-i="WandSparkles"></i>Rewrite text</button><button id="compare" class="primary" hidden><i data-i="ChartColumn"></i>Compare scores</button></div></div>
+</div>
+<div class="foot"><div class="row"><i data-i="Info"></i><span id="modehint"></span></div><div id="filehint">TXT, DOCX or PDF · 12 MB max</div></div>
+<div class="strip" id="review" hidden></div>
+<div class="panel trial" id="account" hidden></div>
+<div class="lower"><div class="badge"><i data-i="FlaskConical"></i></div><div><h3>How does editing affect detection?</h3><p>Compare two local models, then add real results from Turnitin, ZeroGPT or Pangram. No edit can guarantee a zero score.</p></div><button class="quiet" id="learn">View the method</button></div>
+</section>
+<section id="scores" hidden>
+<div class="title"><div><h1>Score comparison</h1><p>Compare the same pair of drafts across local models and independent services.</p></div><div class="row actions"><button id="back" class="outline"><i data-i="PencilLine"></i>Edit drafts</button><button class="primary" id="save" disabled><i data-i="Download"></i>Export study</button></div></div>
+<div id="summary" class="strip"></div>
+<div id="trial" class="panel trial" hidden></div>
+<div class="panel"><div class="panelhead"><h2>Local detectors</h2><button id="read" class="quiet"><i data-i="BookOpen"></i>Model notes</button></div>
+<p>Each score is a style index from 0 to 100. Higher values mean closer resemblance to the AI answers in the training data. These scores cannot measure authorship or misconduct.</p><div id="local"></div>
+<details id="passages"><summary>Inspect passage scores</summary><div class="cols" id="parts"></div></details></div>
+<div class="panel"><div class="panelhead"><h2>Independent results</h2><span class="tag">Manual entry</span></div><p>Run each file through a service you can access and enter exactly what it reports. Leave untested results blank. An asterisk and an unavailable result are distinct from zero.</p>
+<div id="external"></div><div class="cols inputline"><label>Original source<select id="known"><option value="Unknown">Unknown</option><option>AI-generated</option><option>Human-written</option><option>Mixed or edited</option></select></label><label>Notes for the record<input type="text" id="notes" placeholder="Test date, version or reference ID" maxlength="1000"></label></div>
+<div class="minor">Results belong to this text pair. Editing either draft clears manual readings. Each service defines its own scale.</div></div>
+<div class="panel"><h2>Faculty check</h2><p id="check"></p></div>
+</section>
+<section id="method" hidden>
+<div class="title"><div><h1>Model notes</h1><p>What the tools measure and where they can fail.</p></div><button class="outline" id="return"><i data-i="PencilLine"></i>Open workspace</button></div>
+<div class="panel trial"><h2>Reproduce the Northline trial</h2><p>Load the AI sample, select Board memo and choose Rewrite text. The final memo has 1,969 characters. Compare its text with the saved copy before retesting. ZeroGPT counted 376 words and Pangram counted 392 for the same text.</p>
+<div id="runTable"></div><p>Observed on 18 December 2026 using the public web checkers. Pangram 4.1 classified the final memo as 100% human. We did not test Turnitin. No additional detector checks run when you open this site.</p>
+<p><a download="Northline-trials.zip" href="northline.zip">Download all five texts, results and screenshots</a></p></div>
+<div class="panel"><h2>What Board memo does</h2>
+<p>The editor uses examples. We wrote and tested two revisions of the Northline case with Codex. The approved version supplies seven paragraphs of wording aligned with the original claims. The editor recognizes those claims, carries over names, duration and amounts, and checks five calculations. It can reuse that wording when the same case structure has different figures.</p>
+<p>This is a demonstration on a case used to develop the editor. It does not test how well the method works on independent reports. For other material the editor makes limited sentence edits and avoids introducing case details. The Qwen model and the local detectors are unchanged.</p></div>
+<div class="panel"><h2>Two ways to test a revision</h2><p>The baseline classifier learned from English human and ChatGPT answers. The second classifier also trained on versions processed by Plain English, with extra weight on answers that actually changed. Both use regularized logistic regression on word frequencies, vocabulary variety, grammar patterns and sentence statistics.</p><div id="bench"></div><p id="design"></p><p><b>Limitations.</b> These are older, mostly financial Q&amp;A examples. A classifier can learn the conventions of a forum or the style of one model. The results do not establish performance on MBA reports, mixed authorship, newer models or other languages. The two local models are related. Their agreement is not independent confirmation.</p></div>
+<div class="panel"><h2>Reading your results</h2><p>We group sentences into passages of roughly 50 to 155 words. Each model produces a score for each passage. The index is the word-weighted mean scaled to 100. The flagged share counts words in passages scoring at least 50, a demonstration threshold. These indices are uncalibrated. With fewer than 50 English words the local models abstain.</p><p>The recorded origin can be known even if neither detector raises a flag. An edited AI draft remains an AI-origin draft. In a classroom, look at sources, calculations, version history and the student’s explanation before drawing conclusions.</p><p>Turnitin reports a percentage of eligible prose. It suppresses nonzero values under 20% with an asterisk and requires at least 300 words of qualifying prose. A zero means no assessed prose was flagged. <a href="https://guides.turnitin.com/hc/en-us/articles/22774058814093-Using-the-AI-Writing-Report" target="_blank" rel="noopener">Turnitin report guide</a></p></div>
+<div class="panel"><h2>Editing and privacy</h2><p><b>Light edit</b> shortens common phrases. <b>Plain English</b> also changes some sentence structures and removes filler. Both are rule-based. <b>Neural rewrite</b> uses an optional browser download of Qwen2.5-0.5B-Instruct. It may change meaning. Check the output against the original before sharing it.</p><p>Imports extract text from the body of a file. Tables, page layouts, comments, images and annotations may be lost. Downloads create fresh text documents. Drafts and scores live in this tab until you close or reload it. Export a study to keep a record. The app sends no text to detector services. The optional neural model downloads files from Hugging Face and its runtime may use jsDelivr.</p>
+<p>Data credit — Guo et al., <a href="https://huggingface.co/datasets/Hello-SimpleAI/HC3" target="_blank" rel="noopener">HC3</a>, finance and open QA, filtered and transformed into feature vectors. The resulting classifier weights are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Neural model — <a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5 0.5B Instruct</a>.</p></div>
+</section>
+</main>
+<dialog id="dialog"><form method="dialog"><div class="panelhead"><h2 id="dtitle"></h2><button class="icon" aria-label="Close" value="cancel"><i data-i="X"></i></button></div><p id="dtext"></p><div id="dactions" class="row"></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

@@ -1,0 +1,10 @@
+.env*
+*.key
+.idea/
+.vscode/
+node_modules/
+__pycache__/
+*.pyc
+*.ndjson
+*.jsonl
+.DS_Store
