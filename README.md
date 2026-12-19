@@ -6,7 +6,9 @@ Open [Draftscope](https://sid211220.github.io/draftscope/) or the standalone HTM
 
 Open http://127.0.0.1:8074/. No account or API key is required for local scores. The default browser model uses Qwen3-4B-Instruct-2507, WebGPU and Transformers.js. Its first download from Hugging Face is roughly 2.9 to 4 GB. Qwen2.5-0.5B-Instruct remains a smaller option. If your browser or policy blocks it, Plain English and Light edit still work. The application stores no document text between sessions. The browser may cache the neural model.
 
-## Draftscope 2.3
+## Draftscope 2.3.1
+
+The update checks which unit belongs to each quantity, including numbers written in words. It also checks for changes to the direction of a trend, statistical qualifications and wording that turns an association into a cause. Review the explanation before accepting an edit. A change in word order can trigger a warning even when the meaning is intact.
 
 The 9B laptop editor and 4B browser editor review one sentence at a time. Open **Review passages** to see which edits came from the model, which used local rules and which retained the original. Check every claim before using a revision. The software can miss changes in meaning even when all numbers match.
 

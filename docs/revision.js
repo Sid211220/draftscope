@@ -25,12 +25,31 @@ function difference(a,b){
  const pieces=[missing.length?'missing “'+display(missing)+'”':'',added.length?'added “'+display(added)+'”':''].filter(Boolean);
  return ' ('+(pieces.join(', ')||'order changed')+')';
 }
+// Compare a quantity together with its units. A bare sequence of numbers cannot
+// distinguish "six months" from "six days" or "five percent" from "five points".
+const countWord='(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|double|triple|twice)';
+const writtenRE=new RegExp('\\b(?:'+countWord+'|percent|percentage)\\b','g');
+const written=x=>(x.toLowerCase().match(writtenRE)||[]).join('|');
+const units='(?:percentage points?|basis points?|percent|points?|dollars?|cents?|euros?|pounds?|rupees?|square (?:feet|meters?|metres?)|kilowatt[- ]hours?|kwh|kw|kilos?|kg|kilograms?|tons?|tonnes?|liters?|litres?|km|miles?|kilometres?|kilometers?|acres?|hectares?|seconds?|minutes?|hours?|days?|nights?|weeks?|months?|quarters?|years?|seasons?|units?|orders?|employees?|customers?|groups?|visitors?|vehicles?|repairs?|rooms?|tickets?|passes?|shifts?)';
+const boundRE=new RegExp('\\b(?:\\d+(?:[.,]\\d+)*|'+countWord+')(?:[ -](?:a |an |each |every |per )?'+units+')\\b','gi');
+const bound=x=>(x.match(boundRE)||[]).map(s=>s.toLowerCase().replace(/ (?:a|an|each|every|per) /,' per ')).join('|');
+const scope=x=>(x.toLowerCase().replace(/\bfrequently\b/g,'often').match(/\b(?:at most|at least|no more than|no less than|fewer than|more than|less than|up to|out of|nearly|around|usually|occasionally|sometimes|often|consistently|most|several|some|every|all|none|either|both|exactly|solely|exclusively|expected|projected|possibly|estimated|earlier than|later than|until|before|after|within|first|last|per cent)\b/g)||[]).sort().join('|');
+const causal=x=>/\b(?:caus(?:e[sd]?|ing)|due to|because|results? (?:in|from)|resulted (?:in|from)|led to|leads? to|driven by|responsible for|the reason for)\b/i.test(x);
+const statistic=x=>(x.toLowerCase().match(/\b(?:averag(?:e[sd]?|ing)|medians?|maximum|minimum|peak|typical(?:ly)?|approximately|estimated|preliminary|projected|predicted|observed|range|ranges)\b/g)||[]).map(w=>w.replace(/^averag(?:e[sd]?|ing)$/,'average').replace(/^(median|range)s$/,'$1')).sort().join('|');
+const direction=x=>(x.toLowerCase().match(/\b(?:increas(?:e[sd]?|ing)|ris(?:e[sn]?|ing)|rose|grow(?:s|n|ing|th)?|grew|gain(?:s|ed|ing)?|decreas(?:e[sd]?|ing)|declin(?:e[sd]?|ing)|fell|fall(?:s|en|ing)?|drop(?:s|ped|ping)?|reduc(?:e[sd]?|ing|tions?))\b/g)||[]).map(t=>/^(increas|ris|rose|gr[eo]w|gain)/.test(t)?'up':'down');
+const critical=x=>(x.toLowerCase().match(/\b(?:algorithms?|models?|simulations?|forecasts?|projections?|estimates?|surveys?|interviews?|according to|correlat(?:ion|es?|ed)|associat(?:ion|ed)|budgeted|assum(?:es?|ed|ption|ptions))\b/g)||[]).sort().join('|');
 function review(src,value){
  if(!value?.trim())return ['Empty model output'];
  if(E.norm(src)===E.norm(value))return ['Model repeated the input'];
  const reasons=[];
- const written=x=>(x.toLowerCase().match(/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|double|triple|twice|percent|percentage)\b/g)||[]).join('|');
  if(written(src)!==written(value))reasons.push('Written number or proportion changed'+difference(written(src),written(value)));
+ if(bound(src)!==bound(value))reasons.push('Unit tied to a quantity changed'+difference(bound(src),bound(value)));
+ if(scope(src)!==scope(value))reasons.push('Scope or timing changed'+difference(scope(src),scope(value)));
+ if(critical(src)!==critical(value))reasons.push('Check the attribution or evidence'+difference(critical(src),critical(value)));
+ if(statistic(src)!==statistic(value))reasons.push('Statistical qualification changed'+difference(statistic(src),statistic(value)));
+ if(!causal(src)&&causal(value)&&/\b(?:involv(?:e[sd]?|ing)|linked|relat(?:ed|ionship)|coincid(?:e[sd]?|ing)|associat(?:ed|ion)|correlat(?:es?|ed|ion))\b/i.test(src))reasons.push('A link may have been changed to a cause');
+ const trend=direction(src),replacement=direction(value);
+ if(trend.length&&trend.length===replacement.length&&trend.join()!==replacement.join())reasons.push('Direction of a change may have reversed');
  const agency=x=>(x.toLowerCase().match(/\b(?:forc(?:ed|es?|ing)|compel(?:s|led|ling)?|oblig(?:es?|ed|ing)|prompt(?:s|ed|ing)?)\s+.{1,48}?\bto\b/g)||[]).length;
  if(agency(src)!==agency(value))reasons.push('Check who prompted the action and who performed it');
  const sides=x=>x.toLowerCase().split(/\b(?:allows?|enables?|permits?|causes?|prevents?|requires?|leads? to|depends? on|results? in|because|before|after)\b/);
@@ -118,9 +137,19 @@ function sentence(src,mode){
  if(!/[.!?]$/.test(src)||D.count(src)<4||src.length>2200)return src;
  const light=mode==='light';
  const old=mode==='decision'?E.apply(src).value:D.revise(src,mode);
- let s=old;
+ // A recommendation is not a decision. Keep that distinction in the fallback too.
+ const base=/^We recommend (?:a |an |the )/.test(src)?src.replace(/^We recommend /,'Our recommendation is '):old;
+ let s=base;
  for(const [rx,rep] of substitutions)s=s.replace(rx,rep);
  if(!light){
+  // Move a date only on a simple completed transaction with a single time frame.
+  s=s.replace(/^((?:The|Our) [a-z][a-z -]{1,36} (?:received|issued|processed|logged|sold|shipped|recorded|completed|approved|declined|rejected|ordered|reported|spent|paid) (?:[$£€₹]?\d[\d,.]*|[a-z]+)(?: [a-z-]+){0,7}) ((?:in (?:January|February|March|April|May|June|July|August|September|October|November|December)|last (?:week|month|quarter|year)))([.])$/,
+    (all,clause,time)=>/\b(?:and|or|only|until|before|after|during|not|when|if|for|from|since|because|while|that|to|by)\b/.test(clause)?all:cap(time)+', '+down(clause)+'.');
+  s=s.replace(/\bis deciding whether to\b/,'is weighing whether to');
+  s=s.replace(/^((?:The|Our) [a-z][a-z -]{1,30}) (quoted|paid|charged|budgeted|spent) ([$£€₹][\d,.]+) (for|on) ([a-z][a-z -]{1,50})\.$/,
+    (all,actor,verb,amount,prep,item)=>/\b(?:if|when|unless|or|not|until|to|but|for|at|on|by|as|per|before|after|plus|excluding|including|each|every)\b/.test(item)?all:cap(prep)+' '+item+', '+down(actor)+' '+verb+' '+amount+'.');
+  s=s.replace(/^((?:The|Our) [a-z][a-z -]{1,36}) (issued|made|received|recorded|processed) (\d+ [a-z-]+) (last (?:week|month|quarter|year)) (for [a-z][^,;.!?]{2,76})\.$/,
+    (all,actor,verb,quantity,time,reason)=>/\b(?:if|unless|not|only|when|and|but|or|until|since)\b/.test(actor)?all:cap(time)+', '+down(actor)+' '+verb+' '+quantity+' '+reason+'.');
   s=s.replace(/^(.{2,68}?) (expects?|expected) (demand|sales|revenue|orders|costs|expenses|prices|production|output)( for [a-z ]{1,48})? to (rise|increase|grow|fall|drop|decline)( (?:in|by|during|over|next|this|after) .{1,65})?\.$/,
     (_,who,verb,thing,detail,direction,when)=>who+' '+verb+' '+({rise:'a rise',increase:'an increase',grow:'growth',fall:'a fall',drop:'a drop',decline:'a decline'}[direction])+' in '+thing+(detail||'')+(when||'')+'.');
   s=s.replace(/^((?:The |A |An |Our |This )[a-z][a-z -]{1,32}) (would|could|will) (cost|require|need) ([^,!?]+?) and \2 (need|require|add|cost|take|allow|increase|reduce) (.+)\.$/,
@@ -133,8 +162,8 @@ function sentence(src,mode){
     (all,link,p,x,q,y)=>/\b(?:not|never|only|no|cannot|except|otherwise|but|unless|if|before|after|when)\b/.test(y)||link==='While'||link==='Because'?all:cap(q)+y+' '+link.toLowerCase()+' '+p+x+'.');
  }
  s=cap(s);
- const safe=x=>D.intact(src,x)&&measures(src)===measures(x)&&qualifiers(src)===qualifiers(x)&&changed(src,x);
- return safe(s)?s:safe(old)?old:src;
+ const safe=x=>D.intact(src,x)&&[measures,qualifiers,bound,written,scope,critical,statistic].every(key=>key(src)===key(x))&&changed(src,x);
+ return safe(s)?s:safe(base)?base:src;
 }
 function local(text,mode='decision'){
  const lock=protect(),log=[],checks=[];let changedCount=0,seen=0,locked=0;

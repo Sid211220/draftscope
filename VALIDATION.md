@@ -1,5 +1,11 @@
 # Interpreting Draftscope results
 
+## Version 2.3.1 editing checks
+
+The [sentence tests](research/check-fidelity.cjs) contain 20 deliberately flawed revisions and 10 acceptable ones. The 2.3 release flagged 10 of the flawed revisions. Version 2.3.1 flagged all 20. Both accepted the 10 valid examples. These examples were designed during development and measure specific rules. Performance on unseen writing remains unknown.
+
+Replaying the same saved 9B proposals for the four fictional development cases changed 22 of 55 sentences, compared with 21 before. The bakery stayed at 10 of 17. The repair shop and library each gained one changed sentence. The hotel lost one change when the reviewer rejected stronger causal language. The model weights did not change. These replays supplied no additional detector readings. The ongoing validation uses the earlier frozen editor and retains its original failures.
+
 ## Version 2.3 development checks
 
 The [9B editing test](research/BAKERY.md) covers four fictional reports. The [separate log](research/development-23.csv) contains the development observations, including multiple versions of one report. Scribbr readings are unverified. A missing result is never a zero. The archive below predates these cases. The 100-report evaluation uses fresh inputs and a frozen editor. A score reduction alone cannot confirm that a revision retained the original meaning.
