@@ -18,10 +18,18 @@ function compareInfo(){
  let msg=info.same?(info.identical?'The two texts are identical.':'Only the spacing, tabs or line breaks changed.'):'Each matching sequence counts once per occurrence. This compares wording, not authorship.';
  if(info.amounts||!info.sameAmounts)msg+=' '+(info.sameAmounts?'All '+info.amounts+' numerical entries match, including repeats. '+(!info.ordered?'Check their new positions and any references.':'Check units and what each figure describes.'):'The numerical entries differ. Check for missing, extra or altered values.');
  const plan=auditPlan;
+ const current=plan&&plan.source===a&&snapshot===b;
+ if(current&&plan.moved)msg+=' The note moves six figures and changes the point of view. Check who supplied the forecast, what fixed costs cover and whether any conditions were lost.';
+ if(current&&plan.mode==='discussion')msg+=' All original text remains intact. Questions for discussion are an editorial addition.';
+ if(current&&plan.mode==='no-fit')msg+=' Cost check needs six consecutive sentences in one paragraph covering the outside price, internal variable cost, extra annual fixed cost, annual volume, annual saving and break-even volume. Use Decision memo for other structures.';
  if(plan&&plan.source===a&&snapshot===b&&plan.seen!=null)msg+=' Changed '+plan.changed+' of '+plan.seen+' eligible sentences. Protected or skipped '+plan.locked+' lines.';
  if(plan&&plan.source===a&&snapshot===b&&plan.skipped)msg+=' '+plan.skipped+' neural passages failed review and used local edits or stayed unchanged.';
- p.classList.toggle('warn',info.same||!info.sameAmounts);
+ p.classList.toggle('warn',info.same||!info.sameAmounts||!!(current&&plan.moved));
  p.innerHTML='<h2>'+esc(same)+'</h2><p>'+esc(msg)+'</p>';
+ if(current&&plan.moved){
+   const {b:buy,m,f,q,s,t,plural}=plan.fields;
+   p.innerHTML+=asTable(['Check','Calculation','Reported'],[['Annual saving',esc('('+buy+' − '+m+') × '+q+' − '+f),esc(s)],['Break-even volume',esc(f+' ÷ ('+buy+' − '+m+')'),esc(t+' '+plural)]]);
+ }
  if(plan?.log?.length&&plan.source===a&&snapshot===b)p.innerHTML+='<details><summary>Inspect automatic edits</summary>'+plan.log.map(e=>'<p><b>Line '+e.line+'</b><br><del>'+esc(e.before)+'</del><br>'+esc(e.after)+'</p>').join('')+'</details>';
 }
 function caution(){

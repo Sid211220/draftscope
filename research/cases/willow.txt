@@ -1,0 +1,32 @@
+Willow Office Supplies
+Evaluation of the proposed change in credit terms
+
+The purpose of this report is to determine whether Willow Office Supplies should extend the payment period available to its wholesale customers. The sales department has proposed a change from 30 days to 60 days in response to requests from several distributors. The finance department is concerned that the additional investment in receivables could place pressure on the company's existing borrowing arrangements.
+
+The company currently generates annual credit sales of $3,600,000. Management estimates that the proposed change would increase sales to $3,960,000. The variable cost of goods sold represents 75% of revenue and the company has sufficient capacity to meet the expected increase in demand without additional investment in equipment. The analysis assumes a 360-day year and a financing rate of 12%.
+
+Financial implications
+
+The proposed change would generate additional sales of $360,000 per year. Each additional dollar of revenue would provide a contribution of $0.25 after variable costs. The resulting increase in annual contribution would amount to $90,000. This amount should be compared with the cost of financing the additional receivables and the expected increase in credit losses.
+
+Under the existing terms, the average balance of accounts receivable is $300,000. The proposed arrangement would increase the average balance to $660,000 if all customers paid on the final day of the credit period. Applying the financing rate to the full increase in outstanding invoices would result in an additional annual financing charge of $43,200. This calculation provides an estimate of the cost of funding the increase in the gross receivable balance.
+
+The company expects credit losses to increase from 1% of sales to 2% of sales. Annual losses would therefore increase from $36,000 to $79,200. The incremental cost of $43,200 would absorb a substantial proportion of the additional contribution. After allowing for both the financing charge and the increase in credit losses, the estimated annual benefit would be $3,600 before tax.
+
+Limitations of the analysis
+
+The result is dependent on the estimated growth in sales. The sales department based its forecast on discussions with distributors who expressed an interest in a longer payment period. These discussions did not establish the quantity of additional goods that each distributor would purchase. An existing customer could take advantage of the revised terms without increasing the volume of orders placed with the company.
+
+The financing assumption also requires further consideration. The company may be able to obtain additional supplier credit as purchases increase, and some customers may continue to pay before the end of the revised credit period. Conversely, distributors experiencing financial difficulties may delay payment beyond the agreed date. The finance department should prepare a monthly cash flow forecast to determine the maximum borrowing requirement under each of these circumstances.
+
+A further concern relates to the distribution of credit risk. The proposed increase in sales is expected to be concentrated among distributors that currently operate close to their credit limits. An increase in the amount owed by these customers could expose the company to a significant loss if a major distributor were unable to meet its obligations. The current credit assessment should therefore be reviewed before any increase in exposure is approved.
+
+Alternative approach
+
+Management could introduce revised terms for a limited group of customers with a satisfactory payment record. The sales department should obtain written estimates of additional purchases and the finance department should establish an individual credit limit for each participating distributor. Payment performance and additional contribution should be reviewed on a regular basis.
+
+The company should compare the purchasing behaviour of participating customers with that of similar distributors who continue to receive the existing terms. This comparison would assist management in determining whether any increase in sales was attributable to the revised payment period or to a general improvement in demand. Differences in customer size, product mix and seasonal purchasing patterns should be taken into consideration when interpreting the results.
+
+Recommendation
+
+We recommend that Willow Office Supplies retain the existing terms for the majority of its customers and conduct a limited trial with selected distributors. The estimated benefit of a general extension is small in relation to the additional financing requirement and the potential increase in credit losses. A trial would provide management with evidence of actual purchasing behaviour and payment performance before it commits additional funds to the entire wholesale customer base.

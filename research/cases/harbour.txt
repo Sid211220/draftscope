@@ -1,0 +1,43 @@
+Harbour Linen Services and the proposed laundry investment
+
+Harbour Linen Services is evaluating whether to bring the washing of hotel linen in-house. The company currently pays an external supplier $1.40 per kilogram. The estimated variable cost of processing the linen internally is $0.90 per kilogram. The proposed facility would incur additional fixed costs of $180,000 per year. Management forecasts an annual volume of 400,000 kilograms. At this volume, the company would generate annual savings of $20,000. The break-even point is 360,000 kilograms per year. The proposed investment is therefore financially attractive under the base case assumptions.
+
+However, the decision involves a number of operational and financial risks. A reduction in demand, an increase in utility costs or a delay in the commissioning of the new equipment could significantly reduce the projected benefit. The purpose of this report is to assess whether Harbour Linen Services should proceed with the proposed investment. The analysis considers the financial implications of both alternatives, the operational requirements of an internal laundry and the strategic importance of service reliability in the hospitality sector.
+
+Financial comparison
+
+The first step in the financial evaluation is to identify the costs that would change as a result of the decision. Under the current outsourcing arrangement, the external supplier is responsible for the collection, processing and return of the linen. The quoted price includes transportation and the use of cleaning materials. At the forecast volume, the total annual cost of outsourcing would amount to $560,000. This figure provides the basis for evaluating the cost of operating the proposed facility.
+
+If the company decides to process the linen internally, the variable component of its annual operating cost would amount to $360,000. Adding the incremental fixed costs results in a total annual cost of $540,000. The analysis excludes existing administrative overheads because these expenses would continue to be incurred under both alternatives. Allocating a share of these overheads to the proposed operation would increase its reported cost without changing the overall cash expenditure of the company.
+
+It is important to note that the estimated savings represent an annual operating benefit. The calculation does not establish the net present value of the investment. A separate evaluation of the initial capital expenditure, the useful life of the machinery, the applicable tax treatment and the residual value of the equipment would be required before a final investment decision could be made. The financial comparison presented in this report is therefore intended to support the preliminary assessment of the proposal.
+
+Sensitivity to changes in demand
+
+The difference between the price charged by the external supplier and the variable cost of internal processing is $0.50 per kilogram. This difference represents the amount available to cover the additional fixed costs of the proposed facility. Dividing the annual fixed costs by the contribution per kilogram establishes the level of activity at which the two alternatives have the same cost. Below this level, outsourcing would remain the more economical option.
+
+A decline of 10% in the forecast volume would reduce the annual quantity of linen processed to 360,000 kilograms. At this level of activity, the annual cost of outsourcing would be $504,000. The internal facility would incur variable costs of $324,000 in addition to the annual fixed costs of $180,000. The resulting total would be identical to the cost of outsourcing. Consequently, a relatively small reduction in volume would eliminate the entire financial advantage of the proposed investment.
+
+The potential impact of changes in variable costs should also be taken into consideration. An increase of $0.05 per kilogram in the cost of internal processing would result in additional expenditure of $20,000 at the forecast level of demand. This increase would be sufficient to eliminate the anticipated annual savings. The company should therefore obtain reliable estimates of labour, electricity, water and chemical expenses before making a commitment to the proposed facility.
+
+Operational considerations
+
+The introduction of an internal laundry would require the development of capabilities that are currently provided by the external supplier. These capabilities include the scheduling of production, the maintenance of equipment, the management of inventories and the implementation of appropriate quality control procedures. The company would also be responsible for ensuring that employees receive adequate training in the handling and processing of different types of linen.
+
+One of the main advantages of internal processing is the potential for greater control over delivery schedules. This could be particularly beneficial during periods of high hotel occupancy, when the availability of clean linen is essential for the timely preparation of rooms. Greater control over the washing process could also enable the company to respond more effectively to complaints regarding damaged or inadequately cleaned items.
+
+Nevertheless, the establishment of an internal facility would expose the company to the risk of equipment failure. A breakdown during a period of peak demand could result in delays, customer dissatisfaction and additional expenditure on emergency outsourcing. Management should consider the availability of maintenance services and the feasibility of retaining an alternative supplier to provide support in the event of an interruption to normal operations.
+
+Demand validation and implementation
+
+The forecast of annual demand should be supported by a detailed review of customer contracts. In particular, management should distinguish between volumes that are contractually guaranteed and those that depend on hotel occupancy. The timing of contract renewals should also be examined because the loss of a major customer could reduce the level of activity below the break-even point. Historical data should be reviewed on a monthly basis to identify seasonal variations that may affect the utilization of the proposed equipment.
+
+In addition to validating demand, the company should develop a comprehensive implementation plan. The plan should identify the employees responsible for equipment procurement, installation, recruitment and operational testing. It should also establish clear performance measures for the new facility. These measures should include the actual cost per kilogram, the proportion of orders delivered on time and the frequency with which linen must be processed a second time.
+
+The transition from the existing arrangement should be managed carefully in order to minimize disruption to customers. The company should avoid terminating its current supply agreement until the internal facility has demonstrated its ability to meet the required standards of quality and reliability. A limited period of parallel operation would provide an opportunity to identify potential issues and implement corrective measures before responsibility for all customer orders is transferred to the new facility.
+
+Conclusion and recommendation
+
+The financial analysis indicates that internal processing could reduce annual operating costs under the assumptions used in the base case. However, the projected benefit is sensitive to changes in both demand and the cost of processing each kilogram of linen. The investment would also introduce operational responsibilities that are currently managed by the external supplier.
+
+We recommend that Harbour Linen Services obtain firm equipment quotations, confirm the minimum volume of work available under existing contracts and complete a discounted cash flow analysis before approving the investment. Management should also negotiate contingency arrangements with an external supplier. The final decision should reflect the expected financial return as well as the ability of the proposed operation to maintain the service standards required by the company’s hotel customers.

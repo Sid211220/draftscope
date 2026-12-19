@@ -1,0 +1,24 @@
+Cedar Transit
+Fleet maintenance decision
+
+Cedar Transit is evaluating a proposal to establish an internal workshop for routine vehicle inspections. The external provider charges $85 per inspection. The internal variable cost would be $55 per inspection. The proposed workshop would add $72,000 to annual fixed costs. The operations manager expects 2,700 inspections each year. The anticipated annual saving is $9,000. The break-even point is 2,400 inspections per year.
+
+The company operates a fleet of vehicles that must be available at scheduled times throughout the working week. Under the existing arrangement, vehicles are transported to an independent workshop and returned to the depot following completion of the inspection. The proposal would allow employees to complete routine checks at the depot and refer more complex work to a specialist provider.
+
+Basis of evaluation
+
+The financial analysis compares the cost of performing the same number of routine inspections under each alternative. Major repairs are excluded because the company intends to continue using a specialist for this work. The proposal does not assume any increase in revenue from the operation of the fleet. Any improvement in vehicle availability should therefore be considered separately from the direct cost comparison.
+
+The estimated cost of the proposed workshop includes the additional expenditure required to make the premises suitable for routine inspections. Before the proposal is approved, the finance team should confirm that the equipment and labour estimates are consistent with the inspection schedule. A difference between the number of vehicles available for inspection and the number assumed in the budget could have a material impact on the expected benefit.
+
+Operational implications
+
+The principal advantage of the proposed arrangement is the opportunity to schedule inspections around the operating requirements of the fleet. An internal workshop could also provide more timely information about recurring maintenance issues and improve the coordination of routine inspections with other work undertaken at the depot.
+
+However, the existing provider has access to a larger pool of qualified employees and can allocate work across several service locations. An internal workshop would have fewer options for managing employee absence or equipment failure. The operations manager should establish a contingency arrangement before responsibility for inspections is transferred to the depot.
+
+A review of historical activity should distinguish scheduled inspections from repeat visits and additional checks associated with repairs. The inclusion of work that would continue to be carried out externally could result in an overstatement of the demand for the proposed workshop. The review should also identify the extent to which inspections are concentrated in particular months.
+
+Recommendation
+
+Management should confirm the scope of the work that can be completed internally and obtain formal quotations for the proposed equipment. A limited operational trial would enable the company to compare the time required for each inspection with the assumptions used in the cost estimate. The decision to establish the workshop should be reviewed following completion of the trial and confirmation that the proposed arrangement can maintain the required standard of service.

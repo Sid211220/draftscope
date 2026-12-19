@@ -1,0 +1,44 @@
+Larch Instruments
+Annual review of the equipment calibration contract
+
+Decision requested
+
+Larch Instruments distributes measuring devices to industrial customers. The sales agreement for each device provides for its return to the distributor for calibration. Larch currently sends these devices to an independent laboratory that performs the calibration and issues a certificate. The operations director has requested authority to open a laboratory in a vacant section of the distribution centre. The purpose of this report is to determine whether the proposed operation would offer an improvement in cost and service.
+
+The current arrangement has generally met the requirements of the sales department. Customers receive an estimate of the date on which their device will be returned and most deliveries take place within the specified period. However, the time required to transport devices to the laboratory can make it difficult to respond to urgent requests. Customers who operate several production lines have expressed a preference for a service that would enable them to arrange the collection and return of a device during a planned production stoppage.
+
+Cost of the proposed service
+
+The external laboratory charges a price of €36 per device. The estimated variable cost would be €24 per device. The additional fixed costs would be €144,000 per year. The company forecasts an annual volume of 14,000 devices. The estimated annual saving is €24,000. The break-even point is 12,000 devices per year.
+
+Under the existing contract, expenditure on external calibration would amount to €504,000 at the forecast level of activity. An internal laboratory would incur variable expenditure of €336,000 and total expenditure of €480,000. The cost estimate assumes that the company will continue to use the existing collection service and will employ qualified staff for the proposed operation. Costs associated with the purchase and maintenance of the calibration equipment are included in the annual charge for its use.
+
+The volume forecast has been derived from the number of devices currently covered by customer agreements. This approach is reasonable for planning purposes, but the number of devices under agreement is unlikely to correspond exactly to the number of devices returned for service. Some customers replace equipment before the next service becomes due. Others may decide to use a different provider following the expiry of the original agreement. The sales department should reconcile the forecast with records of completed calibrations before the proposed expenditure is authorized.
+
+The proposed operation would generate a contribution of €12 per device towards the cost of maintaining the laboratory. This amount represents the difference between the fee that Larch would otherwise pay and the variable cost of completing the work internally. A reduction of 2,000 devices from the forecast would eliminate the expected cost advantage. The company should therefore establish the proportion of forecast work that is covered by binding customer commitments and the proportion that is dependent on future contract renewals.
+
+Timing and capacity
+
+The annual comparison assumes that the required work can be distributed evenly throughout the year. In practice, customers often schedule maintenance during the same holiday periods. This concentration of demand creates a risk that the proposed laboratory will have insufficient capacity during the weeks in which a rapid service is most valuable to customers. In addition, the absence of a qualified employee could prevent the release of completed devices even when the equipment is available.
+
+The operations department should prepare a weekly schedule based on the dates of actual returns during the previous year. Each entry should identify the type of equipment, the time required for calibration, the date requested by the customer and the date on which the device was returned. The resulting schedule would provide a basis for estimating the volume of work that could have been completed internally within the agreed delivery period. Work that would still have been sent to the independent laboratory should be excluded from the calculation of avoidable costs.
+
+A further consideration relates to the maintenance of reference equipment. During periods in which the reference equipment is unavailable, the company may be unable to undertake certain categories of work. The proposed equipment agreement should specify the circumstances in which replacement equipment would be provided and the time required to deliver it to the distribution centre. The cost of any additional arrangements should be included in the revised assessment.
+
+Commercial implications
+
+The establishment of a laboratory could provide Larch with an opportunity to strengthen its relationship with customers. A customer who is able to obtain an accurate estimate of the return date may be willing to place additional orders with the company. However, the sales department has yet to obtain evidence that the introduction of an internal service would influence purchasing decisions. The financial evaluation therefore excludes any increase in revenue associated with the proposal.
+
+The existing laboratory has indicated that the current price depends on the volume of work placed under the annual agreement. A reduction in that volume could result in an increase in the charge for specialist work that continues to be performed externally. The purchasing department should obtain a separate quotation for this service. It should also seek a quotation for an alternative collection schedule under the existing contract. An improvement in collection frequency may address some of the concerns raised by customers at a lower cost than the establishment of an internal operation.
+
+Implementation and review
+
+Management should arrange a limited trial using equipment supplied under a temporary agreement. A representative selection of devices should be processed at the distribution centre and the results compared with those obtained by the independent laboratory. The review should cover the time required to complete each task, the frequency of repeat work, the availability of qualified employees and the accuracy of the certificates issued to customers. These observations should be used to update the cost and capacity estimates.
+
+Responsibility for reviewing the results of the trial should be assigned to a manager who has no direct responsibility for the proposed facility. The review should identify the reasons for any significant differences between estimated and actual processing times. The finance department should examine the supporting records and assess whether each cost included in the external quotation would be avoided if the proposal were implemented. Any changes to the proposed terms of the equipment agreement should be reflected in the final comparison.
+
+Recommendation
+
+We recommend that Larch Instruments postpone the commitment to a permanent laboratory until the proposed trial has been completed. The financial comparison indicates that an internal service could reduce expenditure at the forecast level of activity. The value of this opportunity depends on the volume of work that can be performed internally, the cost of maintaining specialist support and the ability to return devices to customers on time.
+
+The operations director should present the results of the trial alongside the revised quotation from the existing provider. If the proposed facility can meet the agreed delivery requirements and the confirmed volume of work exceeds the revised break-even point by an adequate margin, the board should consider approving the investment. Otherwise, management should negotiate an improvement in the collection service and retain the existing laboratory arrangement.

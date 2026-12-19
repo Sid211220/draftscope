@@ -1,6 +1,47 @@
 # Interpreting Draftscope results
 
-Draftscope 2.0 is a teaching and editing tool. It has no access to Turnitin's private model. An existing AI Writing PDF can be read locally. This does not submit anything, verify its origin or provide a new scan.
+Draftscope 2.1 is a teaching and editing tool. It has no access to Turnitin's private model. An existing AI Writing PDF can be read locally. This does not submit anything, verify its origin or provide a new scan.
+
+## Six fictional MBA reports
+
+The target was a decrease of 10–15 percentage points inclusive on the same detector. A result of 84% after 100% falls outside that interval. All cases in this experiment were generated with AI. The test measures score movement. It cannot estimate how often human work would be falsely flagged or whether a student wrote a particular report.
+
+| Report | Role | ZeroGPT before → after | Drop in points | TMR before → after |
+|---|---|---:|---:|---:|
+| Harbour, laundry | Development | 100 → 85.7 | 14.3 | 98.579 → 98.519 |
+| Ember, printing | First attempt | 100 → 88.5 | 11.5 | 98.414 → 98.430 |
+| Meridian, packaging | First attempt | 100 → 62.8 | 37.2 | 98.459 → 98.425 |
+| Cedar, fleet | First attempt | 100 → 49.8 | 50.2 | 98.378 → 98.231 |
+| Larch, calibration | First attempt | 100 → 83.7 | 16.3 | 98.386 → 98.361 |
+| Willow, credit terms | First attempt | 100 → 100 | 0 | 98.502 → 98.494 |
+
+ZeroGPT reached the target on **one of five** fresh cases. Four of those five matched Cost check, giving one hit among four eligible cases. Willow used Decision memo. The TMR test produced **zero of five** in range. The inputs share a generator and several have similar structures. They form a small convenience sample. These findings do not support 99% reliability or a conversion to Turnitin. We had no Turnitin readings for these pairs.
+
+### What changed
+
+The [ZeroGPT](https://www.zerogpt.com/) figures are transcribed historical web readings for complete text inputs. The ledger records logging times in UTC. We excluded two requests after errors left stale results on screen. The Larch request succeeded on retry and counts once. A text hash lets readers verify the input. The hash cannot authenticate the provider's reading or guarantee a later result.
+
+The first case was used to compare 42 revisions before freezing the selected cost note, including the revision selected on attempt 42. The note takes six consecutive statements, checks the arithmetic and moves the figures into a first-person cost discussion. The implementation checks that every numeric token occurs the same number of times. Relocation can change context. On Ember, for example, the note omits the explicit link between leasing, staffing and fixed costs in the source paragraph. A precise match on numbers cannot verify that every claim survived. A change in score alone does not demonstrate that the new prose is better or more human.
+
+For each new case, the first revision counts even when the reading moved too far or stayed unchanged. A later set of six trials each on Cedar and Meridian produced zero in range. Another comparison on the first four cases added faculty questions with the entire original text preserved. Three ZeroGPT results remained at 100% and Harbour reached 96.7%. We changed wording, sentence order, register and length together in the cost note. The data cannot identify the detector's internal rules or isolate any one cause.
+
+### Independent model and transfer check
+
+We ran the [quantized TMR classifier](https://huggingface.co/onnx-community/tmr-ai-text-detector-ONNX/tree/b9aa251e5bcda7e429fcc936767d921435945b60) locally. TMR is distinct from the three style classifiers in the editor. Our custom full-text measure computes the class-1 softmax percentage on successive windows of up to 510 content tokens, then weights the results by token count. These are experimental scores. They differ in definition from provider percentages. The largest absolute movement among the five new pairs was under 0.15 points.
+
+A separate [100-answer test](research/benchmark.json) used public ChatGPT answers from [HC3 finance](https://huggingface.co/datasets/Hello-SimpleAI/HC3). We selected the first 100 distinct eligible answers in order of question hash from the held-out bucket with at least 150 words. We made no assumption about TMR's training overlap. None met the six-sentence rule. Decision memo altered 29. The other 71 stayed unchanged. Zero of the 29 changed answers, and therefore zero of all 100, reached the target on TMR. These answers test transfer to another format. They are excluded from the five MBA cases.
+
+### Reproduce the inputs
+
+Run `node research/check-trials.cjs` from the repository root. It regenerates every tested input in memory, checks the [ledger](research/measurements.json), the numerical entries, the TMR weighting, the benchmark totals and the displayed data. No detector is contacted. The optional flag `--export empty_folder` writes the 16 fictional texts used with TMR to an existing empty directory. The application also offers local replay of each primary pair.
+
+For an independent local run, install NumPy, ONNX Runtime and Hugging Face tokenizers. In a separate folder called `tmr`, save `onnx/model_quantized.onnx` as `tmr.onnx` and `tokenizer.json` under its original name from the linked revision. The script checks both file hashes. Pass the text file paths to `python -B research/tmr.py`. For the public-answer test, pass HC3 finance JSONL to `node research/blind.cjs`, save standard output as UTF-8 NDJSON and run `python -B research/benchmark.py heldout.ndjson new-results.json tmr`. Keep datasets, models, credentials and personal material outside public files.
+
+### Practical faculty check
+
+Ask for the source of the volume forecast and the items included in fixed costs. Have the writer derive the break-even volume and explain the recommendation under lower demand. Compare the reasoning with drafts, source notes and calculation history. Offer an equivalent written check if needed. A score is a reason to look at the evidence, never a finding of misconduct.
+
+
 
 ## A known AI-origin memo
 

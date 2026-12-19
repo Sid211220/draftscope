@@ -1,0 +1,47 @@
+Ember Press — Should we lease the second printing line?
+
+Ember Press is considering the acquisition of additional printing capacity to meet the requirements of its commercial customers. A subcontractor charges $2.80 per book. The variable cost of printing a book on the proposed line would be $1.60. Leasing and staffing the line would add $96,000 to annual fixed costs. The sales team expects to place 90,000 books on the new line each year. The expected annual cost saving is $12,000. The company would need to print 80,000 books per year to break even.
+
+The opportunity has arisen following an increase in enquiries from customers in the education and professional services sectors. These customers typically require delivery within a limited period of time and expect a consistent standard of print quality across successive orders. The existing equipment is fully utilized during the principal ordering periods. As a result, the company has relied on a subcontractor to meet demand in excess of its available production capacity.
+
+The central issue is whether the volume of additional work will be sufficient to justify the financial commitment associated with the lease. While the proposed arrangement would reduce the direct cost of producing each book, it would also increase the proportion of total operating costs that must be paid regardless of the level of demand. The decision should therefore be evaluated in terms of its impact on profitability, flexibility and customer service.
+
+Relevant costs
+
+The evaluation is based on the incremental costs of fulfilling the additional orders. Revenue is excluded from the comparison because the same books would be sold to the same customers at the same price under either arrangement. The cost of the existing printing equipment is also excluded because it will continue to be used for the company's current orders. The proposed line would be installed in an area that is presently vacant and for which no alternative use has been identified.
+
+At the forecast volume, the company would pay the subcontractor $252,000 per year. The total variable cost of operating the leased equipment would be $144,000. When the additional annual fixed costs are included, the total cost of the internal alternative would be $240,000. The saving is equivalent to the difference between these two amounts. This comparison assumes that the cost estimates include all activities required to deliver a finished book to the customer.
+
+The financial advantage of the proposed line is determined by the difference between the subcontract price and the internal variable cost. Each book printed internally would make $1.20 available to cover the additional fixed commitment. Once this commitment has been covered, subsequent books would contribute to a reduction in total operating costs, provided that the unit cost assumptions remain valid and the equipment has sufficient capacity.
+
+Forecast reliability
+
+The forecast provided by the sales team includes both confirmed orders and expressions of interest from prospective customers. These categories should be evaluated separately because they represent different levels of certainty. A customer who has requested a quotation may decide to purchase from another supplier or postpone the order. Treating every enquiry as a confirmed sale would therefore overstate the volume of work available for the new equipment.
+
+If annual demand were to fall to 75,000 books, the cost of subcontracting would decline to $210,000. The leased alternative would cost $216,000 at the same level of activity. The resulting annual disadvantage of $6,000 illustrates the impact of the fixed commitment on the company's exposure to changes in demand. Management should determine the likelihood of this scenario before entering into a binding agreement.
+
+The timing of demand is also relevant to the assessment. An annual forecast may appear sufficient to support the acquisition of a second line even if a substantial proportion of orders must be completed within a short period. This concentration could require overtime or continued use of the subcontractor. The production manager should prepare a capacity schedule that reflects customer delivery dates, equipment setup time and planned maintenance.
+
+Quality and delivery
+
+Internal production could improve the coordination of printing, binding and final inspection. The company would be able to monitor the quality of individual orders throughout the production process and respond to changes in customer requirements without waiting for a subcontractor to confirm a revised schedule. These potential benefits may be particularly valuable when customers request corrections shortly before a scheduled delivery.
+
+However, control over production would also increase the company's responsibility for meeting delivery commitments. Equipment failure, employee absence or delays in obtaining paper could affect the availability of the new line. Before signing the lease, management should establish the support available from the equipment supplier and determine whether the subcontractor would be willing to accept urgent orders during a disruption.
+
+The company should also assess the compatibility of the proposed machinery with its existing finishing equipment. Additional printing capacity will not improve delivery performance if orders accumulate at the binding or inspection stage. A trial using a representative selection of customer orders would provide information about the time required to complete the entire production process and the frequency of quality problems.
+
+Contract terms
+
+The lease agreement should be reviewed to establish the company's obligations in relation to maintenance, insurance and the return of the equipment. Any penalties associated with early termination should be included in a separate downside assessment. The opportunity to reduce the term of the lease may justify a higher monthly payment if the additional flexibility reduces the financial consequences of losing a major customer.
+
+Management should seek a revised quotation from the current subcontractor before making a final decision. An agreement covering a specified minimum volume may provide an opportunity to negotiate a lower price per book. If the subcontractor offers more favourable terms, the financial comparison should be updated using the revised price and any additional commitments required under the new agreement.
+
+Performance monitoring
+
+If the lease is approved, responsibility for monitoring actual performance should be assigned to the production manager and the finance team. The production manager should record completed books, setup hours, rejected copies and delivery delays. The finance team should reconcile the operating costs of the line with the estimates used in the investment proposal. This review should distinguish between differences caused by changes in volume and those caused by changes in the cost of production.
+
+Information from this process should be considered alongside feedback from customers. A reduction in the reported cost of printing would provide limited value if the quality of the finished product declined or orders were delivered late. The review should therefore cover both financial and operational outcomes and identify any corrective action required to maintain the company's existing service commitments.
+
+Recommendation
+
+We recommend that Ember Press defer the final lease decision until the sales team has confirmed the volume and delivery schedule of the additional orders. The company should also complete the production trial and obtain revised terms from the subcontractor. If the confirmed orders support the proposed level of activity and the trial demonstrates that the additional work can be completed within the required time, management should consider proceeding with the lease. Otherwise, subcontracting would preserve the flexibility to respond to changes in customer demand.

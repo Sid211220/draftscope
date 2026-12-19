@@ -1,0 +1,1039 @@
+{
+  "goal": {
+    "lower": 10,
+    "upper": 15,
+    "desiredReliability": 0.99,
+    "unit": "percentage points",
+    "scope": "same detector, untruncated original and revision"
+  },
+  "trials": [
+    {
+      "caseID": "harbour",
+      "variant": "base",
+      "service": "ZeroGPT",
+      "inputChars": 8119,
+      "reportedWords": 1190,
+      "sha256": "ca3a592b5741cb5f2ae622dc753a901c338d78058f58e52e08bfc609b6860570",
+      "aiPercent": 100,
+      "drop": null,
+      "inRange": null,
+      "logTimeUTC": "2026-12-18T20:17:52.206Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "old",
+      "service": "ZeroGPT",
+      "inputChars": 8022,
+      "reportedWords": 1176,
+      "sha256": "017a09d5325679c11a394eca8077be9bee534dc479e637a20c661e4b10ae3ed7",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:17:52.209Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "review",
+      "service": "ZeroGPT",
+      "inputChars": 8158,
+      "reportedWords": 1220,
+      "sha256": "eba1242d3814c7bd412702820a680e3415e47aa58be3f3786080ab472efc01d8",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:17:52.209Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "walk",
+      "service": "ZeroGPT",
+      "inputChars": 8463,
+      "reportedWords": 1284,
+      "sha256": "c56e1db64582059eebcd6c17b4c77548c1df8bc2717b6f47ef209119a49856f6",
+      "aiPercent": 92.2,
+      "drop": 7.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:21:12.030Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "unit",
+      "service": "ZeroGPT",
+      "inputChars": 8421,
+      "reportedWords": 1277,
+      "sha256": "8602c612dab6cdf709f749d39c18eef67afb4b0e890f52a303b26c3d5490c291",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:21:46.060Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "balance",
+      "service": "ZeroGPT",
+      "inputChars": 8386,
+      "reportedWords": 1264,
+      "sha256": "6f385b2b9ad29d795ef3517513659d3a7ebab50fe29fd7907b849b4e2b2c588c",
+      "aiPercent": 93.8,
+      "drop": 6.2,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:21:46.063Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "calculation",
+      "service": "ZeroGPT",
+      "inputChars": 8308,
+      "reportedWords": 1255,
+      "sha256": "bf8cd1016ae59a81c84057026f723991f14a84580ded3935f1bba830db22d32b",
+      "aiPercent": 95.9,
+      "drop": 4.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:21:46.063Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "charge",
+      "service": "ZeroGPT",
+      "inputChars": 8728,
+      "reportedWords": 1338,
+      "sha256": "b1369a10f94c1203c80f84d8600a118180c056507bdba94b3c5f252b406bb7a9",
+      "aiPercent": 81.2,
+      "drop": 18.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:22:45.190Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "uncertainty",
+      "service": "ZeroGPT",
+      "inputChars": 8697,
+      "reportedWords": 1334,
+      "sha256": "290fc8aa30551b93b016e9563156becb8c74c18db562e07410b5373c2f5eeda7",
+      "aiPercent": 76.6,
+      "drop": 23.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:22:45.193Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "allocation",
+      "service": "ZeroGPT",
+      "inputChars": 8689,
+      "reportedWords": 1332,
+      "sha256": "b701fa23498369440a24120406b71956c4ae89a068a3766ca17dbe234d354a5c",
+      "aiPercent": 79.5,
+      "drop": 20.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:22:45.193Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "rates",
+      "service": "ZeroGPT",
+      "inputChars": 8780,
+      "reportedWords": 1353,
+      "sha256": "f6ecc21c267d224987707908fbe138353e978d03ca3272f8cfc186e752fcf6c2",
+      "aiPercent": 80.3,
+      "drop": 19.7,
+      "inRange": false,
+      "logTimeUTC": "2026-12-18T20:22:45.194Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "charge-short",
+      "service": "ZeroGPT",
+      "inputChars": 8569,
+      "reportedWords": 1306,
+      "sha256": "41e3e1d807af4eae4aa8e30dc7289b81569f55d7a814f9c74d2262a8692241e2",
+      "aiPercent": 80.2,
+      "drop": 19.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:04:05.316Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "split",
+      "service": "ZeroGPT",
+      "inputChars": 8582,
+      "reportedWords": 1306,
+      "sha256": "c536cca6ebaa2a4d6db0f13c6c9e4fc7b56bf37808d1f67ea842ff4e13b3e9fd",
+      "aiPercent": 83.2,
+      "drop": 16.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:04:05.317Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "division",
+      "service": "ZeroGPT",
+      "inputChars": 8530,
+      "reportedWords": 1300,
+      "sha256": "9c9e29b7dbc31c0333b5e19547030fe70289ddf16aef7303e4f7d95704de8ef7",
+      "aiPercent": 78.6,
+      "drop": 21.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:04:05.318Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "volume",
+      "service": "ZeroGPT",
+      "inputChars": 8542,
+      "reportedWords": 1301,
+      "sha256": "4e215ed92dc5f3fb4c3c6c253fa088ded1aebbb18f3d17f120fb7ab1cbeca80b",
+      "aiPercent": 79.5,
+      "drop": 20.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:04:05.318Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "difference",
+      "service": "ZeroGPT",
+      "inputChars": 8515,
+      "reportedWords": 1300,
+      "sha256": "ee9dcfac09a5ed3a15be73bede325b18474914e20f8f7b069f1fffa7e4838509",
+      "aiPercent": 77.8,
+      "drop": 22.2,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:04:05.319Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "bill",
+      "service": "ZeroGPT",
+      "inputChars": 8497,
+      "reportedWords": 1292,
+      "sha256": "df9ebb2cd19be6d75abf377d1c0f78baa69c8e9bcd1c68459f9082446394922a",
+      "aiPercent": 91.6,
+      "drop": 8.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:05:56.452Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "one",
+      "service": "ZeroGPT",
+      "inputChars": 8519,
+      "reportedWords": 1294,
+      "sha256": "137ea404457c9acb466c3811ec3dd24b0d88ac053c9da738368a7ec757edd940",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:05:56.453Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "count",
+      "service": "ZeroGPT",
+      "inputChars": 8492,
+      "reportedWords": 1290,
+      "sha256": "9265f0557e5053d44802bc269872fc34c6801d409caec8e0744ad19617fc10b9",
+      "aiPercent": 91.2,
+      "drop": 8.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:05:56.453Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "spread",
+      "service": "ZeroGPT",
+      "inputChars": 8558,
+      "reportedWords": 1301,
+      "sha256": "74a499188d546c10a8f6a4b4ba0a472fbb035493430f7124c83b6acb76814afd",
+      "aiPercent": 79.5,
+      "drop": 20.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:05:56.453Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "simple",
+      "service": "ZeroGPT",
+      "inputChars": 8304,
+      "reportedWords": 1252,
+      "sha256": "172eaf7741a8678bd4b896a3aa375cdb014cbf77bdba6fcf023660076ad5eee8",
+      "aiPercent": 93.8,
+      "drop": 6.2,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:05:56.454Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "estimate",
+      "service": "ZeroGPT",
+      "inputChars": 8509,
+      "reportedWords": 1293,
+      "sha256": "f418d64c7cbba9e95a14398652a50ef244dd8a33de3c07136e9f2d85744a2e65",
+      "aiPercent": 92.3,
+      "drop": 7.7,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:05:56.454Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "sales",
+      "service": "ZeroGPT",
+      "inputChars": 8538,
+      "reportedWords": 1302,
+      "sha256": "6f48ee8e3c0e34e19e660e6a8d2dd2e72b524f2cdfc213406612f80b8721245c",
+      "aiPercent": 77.7,
+      "drop": 22.3,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.770Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "orders",
+      "service": "ZeroGPT",
+      "inputChars": 8585,
+      "reportedWords": 1311,
+      "sha256": "eb0ae3220162d5fdeddf843ab37144c6d2ee628858931c5e710c39db2fbfc0ac",
+      "aiPercent": 78.9,
+      "drop": 21.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.772Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "certainty",
+      "service": "ZeroGPT",
+      "inputChars": 8382,
+      "reportedWords": 1270,
+      "sha256": "2c6d50f1bcca3d6ed755db6a3da7ba16eca6b559b332ba9d2f96b65ca087a048",
+      "aiPercent": 93.2,
+      "drop": 6.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.772Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "decision",
+      "service": "ZeroGPT",
+      "inputChars": 8385,
+      "reportedWords": 1268,
+      "sha256": "03598659ad3e46be4888e616d3f0cbbf1bf27fcb20a2313d01bdc1cd9fe01440",
+      "aiPercent": 93.9,
+      "drop": 6.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.772Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "answer",
+      "service": "ZeroGPT",
+      "inputChars": 8553,
+      "reportedWords": 1303,
+      "sha256": "96a447076f00664063952040c0c5625256e389e44cd65ddfe090677ce171a3fa",
+      "aiPercent": 79.4,
+      "drop": 20.6,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.773Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "forecast",
+      "service": "ZeroGPT",
+      "inputChars": 8398,
+      "reportedWords": 1272,
+      "sha256": "3adeb7453a278ca054480cd4a55d90cfacc8deaf7b7f408d84d59da1cc0fabd2",
+      "aiPercent": 95.9,
+      "drop": 4.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.773Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "ask",
+      "service": "ZeroGPT",
+      "inputChars": 8504,
+      "reportedWords": 1292,
+      "sha256": "e6f2a436d9a9acce693c1917cf0cbfdf7973fff71610fccabf9cd62de9030ddc",
+      "aiPercent": 97.5,
+      "drop": 2.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.773Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "check",
+      "service": "ZeroGPT",
+      "inputChars": 8542,
+      "reportedWords": 1305,
+      "sha256": "35c7e2c710a2f88d401c788ab4154b236b7af94af6c6a8ba7ef89475c1a7176a",
+      "aiPercent": 77.5,
+      "drop": 22.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:07:15.774Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix0",
+      "service": "ZeroGPT",
+      "inputChars": 8474,
+      "reportedWords": 1286,
+      "sha256": "dc7fb9bf738838d5e54bf5a6373d5b19790f3c2d3dcdcec64a9fb25f36e8c383",
+      "aiPercent": 84.5,
+      "drop": 15.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.088Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix1",
+      "service": "ZeroGPT",
+      "inputChars": 8739,
+      "reportedWords": 1340,
+      "sha256": "8283f7eb3debf4eb0160c8441d56062144bc56ba19b3d8fecc035b2d14744ef6",
+      "aiPercent": 81.3,
+      "drop": 18.7,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.090Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix2",
+      "service": "ZeroGPT",
+      "inputChars": 8593,
+      "reportedWords": 1308,
+      "sha256": "c10a578950d44009f45b87c323155afc3c5ae716cf80725070b2c5146f14e893",
+      "aiPercent": 80.9,
+      "drop": 19.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.091Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix5",
+      "service": "ZeroGPT",
+      "inputChars": 8319,
+      "reportedWords": 1257,
+      "sha256": "4140c398fab1079b2ac1bb29b9d7e74fb0f7bb98be0b60fc5bfc7d5e08b19875",
+      "aiPercent": 82.6,
+      "drop": 17.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.091Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix6",
+      "service": "ZeroGPT",
+      "inputChars": 8397,
+      "reportedWords": 1266,
+      "sha256": "4a890d7db2b07ffaac32801ea8ac28f10c488987c6d6c405094cd5e92954a240",
+      "aiPercent": 73.2,
+      "drop": 26.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.091Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix8",
+      "service": "ZeroGPT",
+      "inputChars": 8169,
+      "reportedWords": 1221,
+      "sha256": "1e58436e696ccb20be138325a0c9d6586f96178cd43ad1eeff062a1bb908a071",
+      "aiPercent": 92.3,
+      "drop": 7.7,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.091Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix9",
+      "service": "ZeroGPT",
+      "inputChars": 8248,
+      "reportedWords": 1237,
+      "sha256": "619f0eb2280f844cd44a54b6b1780f9294d9bafcf57fbfd2c8b2f1047312777e",
+      "aiPercent": 91,
+      "drop": 9,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.091Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix11",
+      "service": "ZeroGPT",
+      "inputChars": 8180,
+      "reportedWords": 1217,
+      "sha256": "bbcfe2d49f0e15a8d1882d10f6d42c3c492b5e602d2a253aa4d5cd017e191c96",
+      "aiPercent": 92.8,
+      "drop": 7.2,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.092Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix10",
+      "service": "ZeroGPT",
+      "inputChars": 8432,
+      "reportedWords": 1279,
+      "sha256": "b0d49931197c65fc2cd7505d7a5312c33f31072a5c0cf37010f2d5166d95863c",
+      "aiPercent": 78.2,
+      "drop": 21.8,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:08:25.092Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix12",
+      "service": "ZeroGPT",
+      "inputChars": 8195,
+      "reportedWords": 1223,
+      "sha256": "7298c43c6054d544f5838a2bd577123c58f9bd9e33b724fb1df0fc270edc3116",
+      "aiPercent": 91.9,
+      "drop": 8.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:09:57.378Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix13",
+      "service": "ZeroGPT",
+      "inputChars": 8186,
+      "reportedWords": 1228,
+      "sha256": "ee4ae60a4fa38234b42c164cdf32b29082f7ed6fa31bae1cbecaf6cb44b5c5aa",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:09:57.380Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix14",
+      "service": "ZeroGPT",
+      "inputChars": 8221,
+      "reportedWords": 1229,
+      "sha256": "cf86b050b0571e482a3b6619ccaefd9c99bebc1812c526942269c4b561bcfe71",
+      "aiPercent": 91.5,
+      "drop": 8.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:09:57.381Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix17",
+      "service": "ZeroGPT",
+      "inputChars": 8282,
+      "reportedWords": 1247,
+      "sha256": "e61b347b9e437417ff81aa795a4b8bfca2fa074d65da9109fa74ac28c871b3a7",
+      "aiPercent": 85.7,
+      "drop": 14.3,
+      "inRange": true,
+      "logTimeUTC": "2026-12-19T06:09:57.381Z"
+    },
+    {
+      "caseID": "ember",
+      "variant": "base",
+      "service": "ZeroGPT",
+      "inputChars": 7964,
+      "reportedWords": 1192,
+      "sha256": "2da72c903dd47945861b9b5f884ee197ea8ed3a5d4e6377233265925ac5b67c2",
+      "aiPercent": 100,
+      "drop": null,
+      "inRange": null,
+      "logTimeUTC": "2026-12-19T06:09:57.381Z"
+    },
+    {
+      "caseID": "ember",
+      "variant": "appendix17",
+      "service": "ZeroGPT",
+      "inputChars": 8157,
+      "reportedWords": 1245,
+      "sha256": "25c3dae3addb2dd60e7b86b680be7844a0c592e500a2b1f8aa40dcf7caeb3cd1",
+      "aiPercent": 88.5,
+      "drop": 11.5,
+      "inRange": true,
+      "logTimeUTC": "2026-12-19T06:09:57.381Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "base",
+      "service": "ZeroGPT",
+      "inputChars": 5083,
+      "reportedWords": 759,
+      "sha256": "1e20e950b3ccab7de932d2e49263fb8682a003734fdd4d805cf6a6dd945921ef",
+      "aiPercent": 100,
+      "drop": null,
+      "inRange": null,
+      "logTimeUTC": "2026-12-19T06:12:23.818Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix17",
+      "service": "ZeroGPT",
+      "inputChars": 5337,
+      "reportedWords": 830,
+      "sha256": "507353ec1c27ccfec5ea77b9870958db179908ffb574605985356409c50d3242",
+      "aiPercent": 62.8,
+      "drop": 37.2,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:12:23.820Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "base",
+      "service": "ZeroGPT",
+      "inputChars": 3369,
+      "reportedWords": 490,
+      "sha256": "0fc209248a7c7eb02c84af87e5ce25a246c36d6b47289f0a6ad7e5b97b0eb513",
+      "aiPercent": 100,
+      "drop": null,
+      "inRange": null,
+      "logTimeUTC": "2026-12-19T06:12:23.820Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix17",
+      "service": "ZeroGPT",
+      "inputChars": 3621,
+      "reportedWords": 562,
+      "sha256": "e8dac9e7febaa6762ec8c348dab522679553e81a279e6331b53b577593d385e2",
+      "aiPercent": 49.8,
+      "drop": 50.2,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:12:23.820Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix11",
+      "service": "ZeroGPT",
+      "inputChars": 5235,
+      "reportedWords": 801,
+      "sha256": "01a61e3ecb1a7769c5d8347ac0ebbdef0a251c0c1062a53bb2e35a0f59d35204",
+      "aiPercent": 77.9,
+      "drop": 22.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.847Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix12",
+      "service": "ZeroGPT",
+      "inputChars": 5250,
+      "reportedWords": 807,
+      "sha256": "452082a043b915890763ba6edec3089a4e4c8321dc57f9f17a7f3f4339235db6",
+      "aiPercent": 64.6,
+      "drop": 35.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix23",
+      "service": "ZeroGPT",
+      "inputChars": 5147,
+      "reportedWords": 784,
+      "sha256": "c2e0d012e97174c00c169f266fbf8d5f05e0196074e54bc9d5af0b5abdb2cdf7",
+      "aiPercent": 92.6,
+      "drop": 7.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix22",
+      "service": "ZeroGPT",
+      "inputChars": 3283,
+      "reportedWords": 484,
+      "sha256": "fad1e6f731ddf1136613d9741815c9c7ef88f275236889766163dc5e5f475ed6",
+      "aiPercent": 93.6,
+      "drop": 6.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix20",
+      "service": "ZeroGPT",
+      "inputChars": 3364,
+      "reportedWords": 505,
+      "sha256": "b1e19c0ed48497a4d0e6d23b9d1eda0796d2dedb12638e18b7ae5e811990a2fa",
+      "aiPercent": 51.9,
+      "drop": 48.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix21",
+      "service": "ZeroGPT",
+      "inputChars": 3295,
+      "reportedWords": 491,
+      "sha256": "730ef35f9d2dc8373a96e8dad30cdaeb3b17db50595114e3ffe0b42a48d9b2dc",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix22",
+      "service": "ZeroGPT",
+      "inputChars": 4999,
+      "reportedWords": 752,
+      "sha256": "fa7e4ea2aa621cff1a16cfdbf7eeb47fe4320c1c4b3567d0c76c8a82e956f918",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix24",
+      "service": "ZeroGPT",
+      "inputChars": 5180,
+      "reportedWords": 793,
+      "sha256": "f092db6c65ba610fd449a2a811539cd7c9093128715b9418cf217eb95c34a016",
+      "aiPercent": 94,
+      "drop": 6,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.848Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix25",
+      "service": "ZeroGPT",
+      "inputChars": 5064,
+      "reportedWords": 766,
+      "sha256": "10e38b26bb0b5776956a0b7c07b7e6a8a636f681cbdc24159bde339f9f466207",
+      "aiPercent": 95.3,
+      "drop": 4.7,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.849Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix23",
+      "service": "ZeroGPT",
+      "inputChars": 3431,
+      "reportedWords": 516,
+      "sha256": "2ade2f97124945dd6038b23e0e0023c6e7ce87d4d8050224ce0174de31ed391f",
+      "aiPercent": 76.5,
+      "drop": 23.5,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.849Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix24",
+      "service": "ZeroGPT",
+      "inputChars": 3464,
+      "reportedWords": 525,
+      "sha256": "2cc6ae1bad15ceef0ced68733785d948438e45b665b4fe8409b20a968f274bb4",
+      "aiPercent": 49.9,
+      "drop": 50.1,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.849Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix25",
+      "service": "ZeroGPT",
+      "inputChars": 3352,
+      "reportedWords": 498,
+      "sha256": "93b133f38d642ffafc520c0f9d91436048c845611192e6cb4b97caa4112da6c1",
+      "aiPercent": 52.6,
+      "drop": 47.4,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:16:16.849Z"
+    },
+    {
+      "caseID": "cedar",
+      "variant": "discussion",
+      "service": "ZeroGPT",
+      "inputChars": 3516,
+      "reportedWords": 520,
+      "sha256": "25e972d585d9cd878167dbdaa9c0a561ed99bba3a009de3b74cc8ab7f0831e47",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:18:05.548Z"
+    },
+    {
+      "caseID": "meridian",
+      "variant": "discussion",
+      "service": "ZeroGPT",
+      "inputChars": 5371,
+      "reportedWords": 820,
+      "sha256": "adcd812233d307b9a35e67e368a5b42c629ba452e3c8cf04fea1c72a6a19d538",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:18:05.550Z"
+    },
+    {
+      "caseID": "ember",
+      "variant": "discussion",
+      "service": "ZeroGPT",
+      "inputChars": 8431,
+      "reportedWords": 1290,
+      "sha256": "01077b96d5cd87b0b84150b30a4944bb98c32d30b91be6ed2c8bb753e95dc20f",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:18:05.550Z"
+    },
+    {
+      "caseID": "harbour",
+      "variant": "discussion",
+      "service": "ZeroGPT",
+      "inputChars": 8594,
+      "reportedWords": 1288,
+      "sha256": "a3eab2ee57fbf5b80839f804a7fac4180d22a84a1ff7a2b41dceccf387bcc311",
+      "aiPercent": 96.7,
+      "drop": 3.3,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:18:05.551Z"
+    },
+    {
+      "caseID": "larch",
+      "variant": "base",
+      "service": "ZeroGPT",
+      "inputChars": 7844,
+      "reportedWords": 1176,
+      "sha256": "dc15e40f8e6f5fc5f4a220eb661959b347330af66c17de327fb1a0bc12f9b442",
+      "aiPercent": 100,
+      "drop": null,
+      "inRange": null,
+      "logTimeUTC": "2026-12-19T06:19:49.871Z"
+    },
+    {
+      "caseID": "larch",
+      "variant": "appendix17",
+      "service": "ZeroGPT",
+      "inputChars": 8097,
+      "reportedWords": 1243,
+      "sha256": "cfbbd047fc2a740191aa3b1fc344ec0dbaf1c5f9f9b5ed1fee1910d671c1e06c",
+      "aiPercent": 83.7,
+      "drop": 16.3,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:19:49.873Z"
+    },
+    {
+      "caseID": "willow",
+      "variant": "base",
+      "service": "ZeroGPT",
+      "inputChars": 4890,
+      "reportedWords": 723,
+      "sha256": "e86962661b1ea424d5fc60bf51b4527ecb9f18b33dd75e93b721ad0d689c7ce5",
+      "aiPercent": 100,
+      "drop": null,
+      "inRange": null,
+      "logTimeUTC": "2026-12-19T06:19:49.873Z"
+    },
+    {
+      "caseID": "willow",
+      "variant": "old",
+      "service": "ZeroGPT",
+      "inputChars": 4831,
+      "reportedWords": 710,
+      "sha256": "973003ebd291222eb2e57031ee0f9c85e1236b987739500070cb3ab81d644059",
+      "aiPercent": 100,
+      "drop": 0,
+      "inRange": false,
+      "logTimeUTC": "2026-12-19T06:19:49.873Z"
+    }
+  ],
+  "excluded": [
+    {
+      "caseID": "harbour",
+      "variant": "demand",
+      "service": "ZeroGPT",
+      "reason": "Error with a stale word count. No usable score."
+    },
+    {
+      "caseID": "larch",
+      "variant": "appendix17",
+      "service": "ZeroGPT",
+      "reason": "Error displayed the previous result. One retry returned the correct full text and is included once."
+    }
+  ],
+  "tmr": [
+    {
+      "caseID": "harbour",
+      "variant": "base",
+      "sha256": "ca3a592b5741cb5f2ae622dc753a901c338d78058f58e52e08bfc609b6860570",
+      "score": 98.57881036912094,
+      "tokens": 1404,
+      "windows": [
+        98.54333645692286,
+        98.58794250180549,
+        98.61379554503736
+      ]
+    },
+    {
+      "caseID": "harbour",
+      "variant": "appendix17",
+      "sha256": "e61b347b9e437417ff81aa795a4b8bfca2fa074d65da9109fa74ac28c871b3a7",
+      "score": 98.51907553941867,
+      "tokens": 1468,
+      "windows": [
+        98.48149235905449,
+        98.5681542258771,
+        98.50598913739171
+      ]
+    },
+    {
+      "caseID": "ember",
+      "variant": "base",
+      "sha256": "2da72c903dd47945861b9b5f884ee197ea8ed3a5d4e6377233265925ac5b67c2",
+      "score": 98.41362497818234,
+      "tokens": 1389,
+      "windows": [
+        98.54114451872475,
+        98.31831130770364,
+        98.36911280004546
+      ]
+    },
+    {
+      "caseID": "ember",
+      "variant": "appendix17",
+      "sha256": "25c3dae3addb2dd60e7b86b680be7844a0c592e500a2b1f8aa40dcf7caeb3cd1",
+      "score": 98.42975649453552,
+      "tokens": 1451,
+      "windows": [
+        98.59273913765098,
+        98.281798535968,
+        98.4119778654881
+      ]
+    },
+    {
+      "caseID": "meridian",
+      "variant": "base",
+      "sha256": "1e20e950b3ccab7de932d2e49263fb8682a003734fdd4d805cf6a6dd945921ef",
+      "score": 98.45895302774845,
+      "tokens": 882,
+      "windows": [
+        98.43566152431804,
+        98.49088492761277
+      ]
+    },
+    {
+      "caseID": "meridian",
+      "variant": "appendix17",
+      "sha256": "507353ec1c27ccfec5ea77b9870958db179908ffb574605985356409c50d3242",
+      "score": 98.4252109591252,
+      "tokens": 960,
+      "windows": [
+        98.41320028049816,
+        98.43882306156915
+      ]
+    },
+    {
+      "caseID": "cedar",
+      "variant": "base",
+      "sha256": "0fc209248a7c7eb02c84af87e5ce25a246c36d6b47289f0a6ad7e5b97b0eb513",
+      "score": 98.37768734711031,
+      "tokens": 568,
+      "windows": [
+        98.3777544220839,
+        98.37709754992878
+      ]
+    },
+    {
+      "caseID": "cedar",
+      "variant": "appendix17",
+      "sha256": "e8dac9e7febaa6762ec8c348dab522679553e81a279e6331b53b577593d385e2",
+      "score": 98.23106783192482,
+      "tokens": 648,
+      "windows": [
+        98.43633763926212,
+        97.47246202219995
+      ]
+    },
+    {
+      "caseID": "larch",
+      "variant": "base",
+      "sha256": "dc15e40f8e6f5fc5f4a220eb661959b347330af66c17de327fb1a0bc12f9b442",
+      "score": 98.38573971598996,
+      "tokens": 1345,
+      "windows": [
+        98.36586915676943,
+        98.47956939545345,
+        98.26968078883947
+      ]
+    },
+    {
+      "caseID": "larch",
+      "variant": "appendix17",
+      "sha256": "cfbbd047fc2a740191aa3b1fc344ec0dbaf1c5f9f9b5ed1fee1910d671c1e06c",
+      "score": 98.36112186425413,
+      "tokens": 1421,
+      "windows": [
+        98.30431455968825,
+        98.4369819197378,
+        98.33689018602946
+      ]
+    },
+    {
+      "caseID": "willow",
+      "variant": "base",
+      "sha256": "e86962661b1ea424d5fc60bf51b4527ecb9f18b33dd75e93b721ad0d689c7ce5",
+      "score": 98.50178605567307,
+      "tokens": 863,
+      "windows": [
+        98.52819280689135,
+        98.46363465872878
+      ]
+    },
+    {
+      "caseID": "willow",
+      "variant": "old",
+      "sha256": "973003ebd291222eb2e57031ee0f9c85e1236b987739500070cb3ab81d644059",
+      "score": 98.49425062720339,
+      "tokens": 850,
+      "windows": [
+        98.47419167797761,
+        98.52433905104205
+      ]
+    },
+    {
+      "caseID": "cedar",
+      "variant": "discussion",
+      "sha256": "25e972d585d9cd878167dbdaa9c0a561ed99bba3a009de3b74cc8ab7f0831e47",
+      "score": 98.39824363822014,
+      "tokens": 606,
+      "windows": [
+        98.3777544220839,
+        98.50709259894397
+      ]
+    },
+    {
+      "caseID": "meridian",
+      "variant": "discussion",
+      "sha256": "adcd812233d307b9a35e67e368a5b42c629ba452e3c8cf04fea1c72a6a19d538",
+      "score": 98.49404071069412,
+      "tokens": 958,
+      "windows": [
+        98.43566152431804,
+        98.56049915947047
+      ]
+    },
+    {
+      "caseID": "ember",
+      "variant": "discussion",
+      "sha256": "01077b96d5cd87b0b84150b30a4944bb98c32d30b91be6ed2c8bb753e95dc20f",
+      "score": 98.43782780596952,
+      "tokens": 1506,
+      "windows": [
+        98.54114451872475,
+        98.31831130770364,
+        98.45482758088805
+      ]
+    },
+    {
+      "caseID": "harbour",
+      "variant": "discussion",
+      "sha256": "a3eab2ee57fbf5b80839f804a7fac4180d22a84a1ff7a2b41dceccf387bcc311",
+      "score": 98.56748091187256,
+      "tokens": 1522,
+      "windows": [
+        98.54333645692286,
+        98.58794250180549,
+        98.57122246796531
+      ]
+    }
+  ]
+}

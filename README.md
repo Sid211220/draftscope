@@ -6,6 +6,12 @@ Open [Draftscope](https://sid211220.github.io/draftscope/) or the standalone HTM
 
 Open http://127.0.0.1:8074/. No account or API key is required for local scores. Neural rewrite uses an optional Qwen2.5-0.5B-Instruct download from Hugging Face, WebGPU and Transformers.js. If your browser or policy blocks it, Plain English and Light edit still work. The application stores no document text between sessions. The browser may cache the neural model.
 
+## Draftscope 2.1
+
+Open [Test results](https://sid211220.github.io/draftscope/#trials) to see the first attempt on each new report, switch detectors, download the readings or reproduce a pair. The 10–15 point target was met on one of five new reports on ZeroGPT and zero of five using a separate local TMR model. This is a small experiment with fictional inputs. It provides no guarantee for new documents or for Turnitin.
+
+Cost check is a rule-based editing mode for annual make-or-buy comparisons. It checks figures and displays the source passage for review. Faculty questions preserves the entire input and adds a separate discussion section. See [the experiment](VALIDATION.md#six-fictional-mba-reports), [all readings](research/measurements.json) and [the verification script](research/check-trials.cjs).
+
 ## What is available
 
 - The default for new drafts is Decision memo. It applies local sentence rules and displays a change log. Northline replay is a separate case demonstration. Choose Neural rewrite for an optional browser model. Documents and their revisions are never used to fit the models.
@@ -47,6 +53,7 @@ Northline replay is a translation memory built from parallel revisions. Codex pr
     node research/compile-board.cjs
     node research/check-board.cjs
     node research/check-study.cjs
+    node research/check-trials.cjs
     python -B research/check_server.py
 
 The static web application lives in docs. The app uses JavaScript with local versions of Lucide, JSZip, PDF.js, Manrope and Transformers.js. Their licenses are in docs/lib. The neural model is from https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct.
