@@ -6,7 +6,13 @@ Open [Draftscope](https://sid211220.github.io/draftscope/) or the standalone HTM
 
 Open http://127.0.0.1:8074/. No account or API key is required for local scores. Neural rewrite uses an optional Qwen2.5-0.5B-Instruct download from Hugging Face, WebGPU and Transformers.js. If your browser or policy blocks it, Plain English and Light edit still work. The application stores no document text between sessions. The browser may cache the neural model.
 
-## Draftscope 2.1
+## Draftscope 2.2
+
+Choose **Bakery sample** and run **Rewrite text**. The 191-word fictional case reproduces a failure in the earlier rules. Open **Passage review** to see which lines changed, why a passage was protected or why a proposed neural edit failed review. Reasons are kept for the current pair and included in the study export. A passage can stay unchanged if no suitable rule applies. Check assumptions and meaning yourself.
+
+**Test results** displays exact score frequencies and first-pair outcomes. The aim is a reduction of at least 90% relative to each tester's own starting score on 99% of distinct documents, with 95% or higher also shown separately. The historical observations do not demonstrate this level of performance. No new model was trained for this release. Run node research/check-revision.cjs to check local edits and simulated neural responses.
+
+## Draftscope 2.1 archive
 
 Open [Test results](https://sid211220.github.io/draftscope/#trials) to see the first attempt on each new report, switch detectors, download the readings or reproduce a pair. The 10–15 point target was met on one of five new reports on ZeroGPT and zero of five using a separate local TMR model. This is a small experiment with fictional inputs. It provides no guarantee for new documents or for Turnitin.
 

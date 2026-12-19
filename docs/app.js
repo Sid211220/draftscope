@@ -65,7 +65,7 @@ const studyURL=document.querySelector('#method a[download]').getAttribute('href'
 function auditView(){
  const panel=$('account');
  panel.hidden=true;
- if(!rev.value||method!=='Northline replay'||snapshot!==rev.value)return;
+ if(!rev.value||method!=='Northline replay'||snapshot!==rev.value||auditPlan?.source!==orig.value)return;
  const report=Board.apply(orig.value);
  if(report.value!==rev.value)return;
  panel.hidden=false;
@@ -88,11 +88,11 @@ function sync(){
  $('origin').hidden=!$('origin').textContent;
  $('copy').disabled=$('export').disabled=!b||busy;
  $('rewrite').disabled=busy||!a;
- $('clear').disabled=busy||(!a&&!b);$('mode').disabled=$('example').disabled=$('import').disabled=busy;
+ $('clear').disabled=busy||(!a&&!b);$('mode').disabled=$('bakery').disabled=$('example').disabled=$('import').disabled=busy;
  orig.readOnly=rev.readOnly=busy;
  $('cancel').hidden=!busy||!controller||!['neural','ollama'].includes($('mode').value);$('changes').hidden=busy||!b||!a;$('compare').hidden=busy||!a||!b;
  $('rewrite').className=b?'outline':'primary';$('rewrite').lastChild.nodeValue=b?'Rewrite again':'Rewrite text';
- $('review').hidden=!b;
+ $('review').hidden=busy||!b;
  if(b)$('review').innerHTML=stats()+'<button class="quiet" id="savePair">Download both</button>';
  $('savePair')?.addEventListener('click',()=>exportStudy());auditView();compareInfo();
 }
@@ -121,7 +121,8 @@ async function loadFile(file){
 function reportError(e){toast(e?.message||'The operation failed. Try again with a smaller file.')}
 async function rewrite(){
  if(busy||!orig.value.trim())return;
- if($('mode').value==='board'&&!Board.extract(orig.value))$('mode').value='decision';
+ const fallbackBoard=$('mode').value==='board'&&!Board.extract(orig.value);
+ if(fallbackBoard)$('mode').value='decision';
  const mode=$('mode').value;
  if(orig.value.length>180000)return toast('Use a section up to 180,000 characters.');
  if(rev.value&&(rev.value!==snapshot||manual)&&await ask('Replace this revision?','This replaces the edited text and any manual readings.',[['cancel','Keep draft'],['ok','Replace']])!=='ok')return;
@@ -133,19 +134,19 @@ async function rewrite(){
  const notice=t=>$('status').textContent=t;
  try{
   notice('Revising…');
-  const result=mode==='cost'?CostReview.apply(orig.value):mode==='discussion'?Discussion.apply(orig.value):mode==='board'?Board.apply(orig.value):mode==='decision'?Editor.apply(orig.value):['neural','ollama'].includes(mode)?await files.neural(orig.value,notice,controller.signal,mode):{value:D.revise(orig.value,mode),skipped:0};
+  const result=mode==='cost'?CostReview.apply(orig.value):mode==='discussion'?Discussion.apply(orig.value):mode==='board'?Board.apply(orig.value):['neural','ollama'].includes(mode)?await files.neural(orig.value,notice,controller.signal,mode):Revision.local(orig.value,mode);
   const {value,skipped,mode:plan}=result;
   if(controller.signal.aborted)return;
   if(rev.value!==value)resetReadings();
-  auditPlan={...result,source:orig.value};rev.value=snapshot=value;rev.scrollTop=0;method=$('mode').selectedOptions[0].textContent;
+  auditPlan={...result,fallbackBoard,source:orig.value};rev.value=snapshot=value;rev.scrollTop=0;method=$('mode').selectedOptions[0].textContent;
   if(plan==='no-fit')toast('No matching six-sentence calculation. The original is unchanged.');
   else if(plan==='no-questions')toast('This draft is too short or already includes discussion questions.');
   else if(plan==='cost')toast('Cost note created. Review the original details and assumptions below.');
   else if(plan==='mismatch')toast('The source numbers do not reconcile. No changes were made.');
-  else if(value===orig.value)toast('No wording changed. Try a different mode or edit the revision directly.');
-  else if(skipped)toast('Used light edits or kept the original in '+skipped+' passage(s) after checking length and wording. Review the revision.');
+  else if(!Revision.changed(orig.value,value))toast('No wording changed. See the edit review for details.');
+  else if(skipped)toast('Used local edits or kept the original in '+skipped+' passage(s). See Passage review for details.');
   else toast('Revision ready. Review the meaning and figures before exporting.');
-  if(innerWidth<781)$('target').scrollIntoView({block:'center'});
+  if(innerWidth<781)$(value===orig.value?'editStatus':'target').scrollIntoView({block:'center'});
  }catch(e){if(!controller.signal.aborted)toast('Could not run the model. '+e.message.slice(0,145)+' Try Plain English.')}
  finally{busy=false;controller=null;notice('');sync()}
 }
@@ -193,15 +194,16 @@ async function exportStudy(){
   for(const input of document.querySelectorAll('#external input'))if(!valid(input.value)){page('scores');input.reportValidity();return}
   const zip=new JSZip(),scores=getScores(),a=orig.value,b=rev.value;
   const digest=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))),x=>x.toString(16).padStart(2,'0')).join('');
-  const report={changes:Editor.details(a,b),api:apiRecords,version:'2.1',time:new Date().toISOString(),origin:$('known').value,editor:method||'Manual',manualEdits:snapshot!==b,notes:$('notes').value,independent:extData(),local:scores.map((r,i)=>({name:modelnames[i],original:r[0],revision:r[1]})),numericAndCitationCheck:D.intact(a,b)};
+  const report={changes:Editor.details(a,b),api:apiRecords,version:'2.2',time:new Date().toISOString(),origin:$('known').value,editor:method||'Manual',manualEdits:snapshot!==b,notes:$('notes').value,independent:extData(),local:scores.map((r,i)=>({name:modelnames[i],original:r[0],revision:r[1]})),numericAndCitationCheck:D.intact(a,b)};
   report.scoreChanges=report.independent.map(([name,x,y])=>[name,Pairs.change(x,y,name==='Turnitin')]);
   report.textSHA256=await Promise.all([digest(a),digest(b)]);
   const tested=orig.value===a&&rev.value===b&&testedPair();
   if(tested&&report.textSHA256[0]===BoardMemory.original&&(tested!=='Final board memo'||report.textSHA256[1]===BoardMemory.revised)){
     report.historicalTrial={observed:'2026-12-18',version:tested,readings:trialHistory.filter(x=>x[0]==='Original report'||x[0]===tested),columns:['Version','ZeroGPT','Pangram 4.1'],Turnitin:null};
   }
+  if(auditPlan?.source===a&&snapshot===b){report.editReview={mode:auditPlan.mode,fallbackBoard:auditPlan.fallbackBoard,checks:auditPlan.checks||[],changed:Revision.changed(a,b),accepted:auditPlan.accepted,localEdits:auditPlan.localEdits,unchanged:auditPlan.kept};}
   if(method==='Northline replay'&&snapshot===b){const res=Board.apply(a);if(res.value===b)report.rewrite={kind:res.mode,checks:res.math?.checks};}
-  const summary=['DRAFTSCOPE    /    FACULTY STUDY',report.time,'','Original source (declared) — '+report.origin,'Editor — '+report.editor+(report.manualEdits?' + manual edits':''),'Word counts — '+D.count(a)+' original, '+D.count(b)+' revision','Selected numbers and citations — '+(report.numericAndCitationCheck?'matched':'review required'),'','LOCAL STYLE INDICES     Original / Revision',...report.local.map(m=>m.name+'     '+(m.original.index??'Unscored')+' / '+(m.revision.index??'Unscored')),'','INDEPENDENT READINGS     Original / Revision (manually entered, percent where numeric)',...report.independent.map(([s,x,y])=>s+'     '+(x??'Untested')+' / '+(y??'Untested')+'     '+scoreLabel(Pairs.change(x,y,s==='Turnitin'))),'',report.notes,'','The three experimental classifiers use HC3 English Q&A. An index of 0–100 measures style resemblance. It cannot establish authorship or misconduct. Independent readings were entered by the user. An asterisk is a suppressed score. No external result is independently verified.','Draftscope 2.1 · https://huggingface.co/datasets/Hello-SimpleAI/HC3'].join('\n');
+  const summary=['DRAFTSCOPE    /    FACULTY STUDY',report.time,'','Original source (declared) — '+report.origin,'Editor — '+report.editor+(report.manualEdits?' + manual edits':''),'Word counts — '+D.count(a)+' original, '+D.count(b)+' revision','Selected numbers and citations — '+(report.numericAndCitationCheck?'matched':'review required'),'','LOCAL STYLE INDICES     Original / Revision',...report.local.map(m=>m.name+'     '+(m.original.index??'Unscored')+' / '+(m.revision.index??'Unscored')),'','INDEPENDENT READINGS     Original / Revision (manually entered, percent where numeric)',...report.independent.map(([s,x,y])=>s+'     '+(x??'Untested')+' / '+(y??'Untested')+'     '+scoreLabel(Pairs.change(x,y,s==='Turnitin'))),'',report.notes,'','The three experimental classifiers use HC3 English Q&A. An index of 0–100 measures style resemblance. It cannot establish authorship or misconduct. Independent readings were entered by the user. An asterisk is a suppressed score. No external result is independently verified.','Draftscope 2.2 · https://huggingface.co/datasets/Hello-SimpleAI/HC3'].join('\n');
   const recorded=report.historicalTrial?'\n\nRecorded separately on 18 December 2026 · Original / Revision\nZeroGPT    100% / '+report.historicalTrial.readings[1][1]+'\nPangram 4.1    100% / '+report.historicalTrial.readings[1][2]+'\nTurnitin    Untested / Untested\nThese historical readings apply only to these texts.':'';
   zip.file('Study.txt',summary+recorded+'\n\nConnected API readings\n'+(report.api.length?JSON.stringify(report.api,null,2):'None')+'\n\nComparison\n'+JSON.stringify(report.changes,null,2));zip.file('Evidence.json',JSON.stringify(report,null,2));zip.file('Original.txt',a);zip.file('Revision.txt',b);
   zip.file('Original.docx',await files.docx(a));zip.file('Revision.docx',await files.docx(b));
@@ -211,6 +213,7 @@ async function exportStudy(){
 function events(){
  for(const b of document.querySelectorAll('nav button'))b.onclick=()=>page(b.dataset.page);
  $('compare').onclick=()=>page('scores');$('back').onclick=$('return').onclick=()=>page('write');$('learn').onclick=()=>page('trials');$('read').onclick=()=>page('method');
+ $('bakery').onclick=async()=>{if(await replaceOK()){initSource(bakeryExample,'Bakery · AI sample');$('known').value='AI-generated';sync()}};
  $('example').onclick=async()=>{if(await replaceOK()){$('mode').value='board';initSource(exampleText,'',true)}};
  $('clear').onclick=async()=>{if(await replaceOK()){initSource('','');orig.focus()}};
  orig.oninput=()=>{if($('mode').value==='board'&&orig.value!==exampleText)$('mode').value='decision';if(sample){sample=false;$('origin').textContent='';$('known').value='Unknown';shortname='Report'}resetReadings();if(showing)diff(false);sync()};
@@ -226,6 +229,6 @@ function events(){
  $('export').onclick=async()=>{const q=await ask('Download revision','Export as a new text document. Check any claims, numbers and citations before sharing.',[['cancel','Cancel'],['txt','TXT'],['docx','Word (.docx)']]);if(q==='txt'||q==='docx')try{files.download(q==='txt'?new Blob([rev.value],{type:'text/plain;charset=utf-8'}):await files.docx(rev.value),shortname+'-revision.'+q)}catch(e){reportError(e)}};
  $('save').onclick=exportStudy;
 }
-icons();initManual();setupComparisons();$('logOfficial').onclick=()=>{$('r00').scrollIntoView({block:'center'});$('r00').focus({preventScroll:true})};initSource(exampleText,'',true);bench();events();labInit();Trials.init();
+icons();initManual();setupComparisons();$('logOfficial').onclick=()=>{$('r00').scrollIntoView({block:'center'});$('r00').focus({preventScroll:true})};initSource(exampleText,'',true);bench();events();labInit();Trials.init();Frequency.init();
 function openSection(){const id=location.hash.slice(1);if(['write','scores','trials','method'].includes(id))page(id)}
 window.addEventListener('hashchange',openSection);openSection();

@@ -39,3 +39,26 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:.97rem;margi
 @media(max-width:780px){#freshStudy .panelhead{align-items:flex-start;margin-bottom:14px}#freshStudy h2{font-size:1.45rem}.studyRow{grid-template-columns:1fr auto;gap:8px;padding:15px 0}.studyRow.studyHead{display:none}.studyDelta{font-size:.84rem}.studyRow small{font-size:.76rem}.numPair{text-align:right;font-size:.8rem}.studyRow .track{margin:0 8px}.studyPick{margin-top:5px}.studyNote{font-size:.87rem;padding:12px}.studyNote b{display:block}}
 @media(max-width:490px){nav button{font-size:clamp(.65rem,3.05vw,.83rem);gap:2px}#trialContent .panelhead .tag{max-width:100%}#freshStudy .panelhead{display:block}.studyPick{margin:15px 0 0}.studyRow b{font-size:.83rem}}
 @media(max-width:365px){.studyRow{grid-template-columns:1fr auto}.studyRow .numPair{font-size:.7rem}nav button{font-size:.62rem}.studyRow small{font-size:.68rem}}
+
+.editStatus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px;background:#edf2ff;padding:9px 15px;color:#263e92;font-size:.94rem;font-weight:700;border-radius:10px;line-height:1.55}.editStatus.warn{background:#fff3df;color:#764019}.editStatus .quiet{padding:6px 5px}.editStatus[hidden]{display:none}#editChecks td{vertical-align:top;font-size:.9rem}#editChecks th:first-child{width:15%}#editChecks th:nth-child(2){width:22%}
+.archive>summary{cursor:pointer;font-weight:750}
+#frequency .fchoices{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 22px}
+#frequency .fchoices button{padding:6px 12px;font-size:.9rem;min-height:38px;gap:8px}
+#frequency .fchoices button span{font-size:.82rem;opacity:.85}
+#frequency .fchoices button[aria-pressed=true]{background:#3449bf;color:white;border-color:#3449bf}
+#frequency .fscroll{max-height:460px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:13px}
+#frequency table{min-width:690px;margin:0;white-space:nowrap;font-size:.9rem}
+#frequency th,#frequency td{padding:10px 12px;text-align:right}
+#frequency th:first-child,#frequency #fPlot th:nth-child(2){text-align:left}
+#frequency tbody th{font-weight:650;background:white;color:var(--ink)}
+#frequency thead th{position:sticky;top:0;background:#eff2fa;color:#425475;z-index:2}
+#frequency .ftrack{display:flex;width:100%;min-width:120px;background:#f0f3fa;border-radius:3px;overflow:hidden;height:13px}
+#frequency #fPlot td:nth-child(2){width:39%}
+#frequency .fkey{font-size:.9rem;color:var(--muted)}
+#frequency .fkey span{white-space:nowrap;margin-left:14px;display:inline-block}
+#frequency i{display:inline-block;background:#445ad5}
+#frequency .fkey i{height:10px;width:10px;margin-right:5px;border-radius:2px}
+#frequency .ftrack i+i,#frequency .fkey span+span i{background:#cb6a12}
+#frequency select{max-width:210px;width:auto;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font:inherit}
+#frequency details{margin-top:18px}
+@media(max-width:650px){#frequency .panelhead{flex-direction:column;align-items:start;gap:12px}#frequency table{font-size:.8rem;min-width:595px}#frequency th,#frequency td{padding:8px}#frequency .fkey span{margin:5px 6px 0 0}#frequency .fscroll{max-height:400px}}

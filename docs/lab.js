@@ -11,7 +11,9 @@ function serviceLink(s){
 }
 function compareInfo(){
  const a=orig.value,b=rev.value,p=$('delta');
- p.hidden=!a||!b;
+ const status=$('editStatus');
+ status.hidden=true;
+ p.hidden=busy||!a||!b;
  if(p.hidden)return;
  const info=Editor.details(a,b);
  const same=info.same?'No wording change':info.retained+'% of original four-word sequences retained';
@@ -23,9 +25,30 @@ function compareInfo(){
  if(current&&plan.mode==='discussion')msg+=' All original text remains intact. Questions for discussion are an editorial addition.';
  if(current&&plan.mode==='no-fit')msg+=' Cost check needs six consecutive sentences in one paragraph covering the outside price, internal variable cost, extra annual fixed cost, annual volume, annual saving and break-even volume. Use Decision memo for other structures.';
  if(plan&&plan.source===a&&snapshot===b&&plan.seen!=null)msg+=' Changed '+plan.changed+' of '+plan.seen+' eligible sentences. Protected or skipped '+plan.locked+' lines.';
- if(plan&&plan.source===a&&snapshot===b&&plan.skipped)msg+=' '+plan.skipped+' neural passages failed review and used local edits or stayed unchanged.';
+ let summary='';
+ if(current){
+  const label=(n,t)=>n+' '+t+(n===1?'':'s');
+  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit'),label(plan.localEdits,'local edit'),label(plan.kept,'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected line')].join(' · ');
+  else if(plan.mode==='discussion')summary='Questions appended. Original wording preserved.';
+  else if(plan.mode==='no-fit')summary='No cost comparison matched. Use Decision memo for ordinary prose.';
+  else if(plan.mode==='no-questions')summary='Questions skipped. At least 150 words and no existing discussion section are required.';
+  else if(plan.mode==='mismatch')summary='Unchanged. The example calculations do not reconcile.';
+  else if(plan.mode==='review')summary='Unchanged. A final consistency check failed.';
+  else if(plan.seen!=null)summary=plan.changed+' of '+plan.seen+' eligible sentences changed · '+plan.locked+' protected lines';
+  if(plan.fallbackBoard)summary='Northline only works on its example. Used Decision memo. '+summary;
+  if(info.same)summary='No wording change. '+summary;
+  status.hidden=!summary;status.classList.toggle('warn',info.same);status.textContent=summary;
+  if(plan.checks?.length){
+   const link=document.createElement('button');link.className='quiet';link.textContent='Review passages';
+   link.onclick=()=>{const d=$('editChecks');if(d){d.open=true;d.scrollIntoView({block:'center'})}};status.append(link);
+  }
+ }
  p.classList.toggle('warn',info.same||!info.sameAmounts||!!(current&&plan.moved));
  p.innerHTML='<h2>'+esc(same)+'</h2><p>'+esc(msg)+'</p>';
+ if(current&&plan.checks?.length){
+  const table=asTable(['Line / part','Result',plan.mode==='model'?'Model review':'Reason'],plan.checks.map(r=>[r.line+(r.part?' / '+r.part:''),esc(r.outcome),esc(r.reasons.join(' · '))]));
+  p.innerHTML+='<details id="editChecks" '+(info.same||plan.skipped?'open':'')+'><summary>Passage review ('+plan.checks.length+')</summary>'+table+'</details>';
+ }
  if(current&&plan.moved){
    const {b:buy,m,f,q,s,t,plural}=plan.fields;
    p.innerHTML+=asTable(['Check','Calculation','Reported'],[['Annual saving',esc('('+buy+' − '+m+') × '+q+' − '+f),esc(s)],['Break-even volume',esc(f+' ÷ ('+buy+' − '+m+')'),esc(t+' '+plural)]]);

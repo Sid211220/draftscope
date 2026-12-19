@@ -1,5 +1,13 @@
 # Interpreting Draftscope results
 
+## Reading the frequency chart in 2.2
+
+The public log includes synthetic case reports, the Northline evidence archive and 100 HC3 finance pairs. A repeat is a new check on the same input by the same tester. An unchanged benchmark answer reuses its cached score. The second copy of each Northline local baseline is treated as reuse because the exports do not establish a separate check. Reused values appear separately and never count as new readings. Exports of the same events and stale results do not add observations.
+
+The first eligible alternate for each document is paired with its original for that tester. The reduction is (original − alternate) / original. A zero original is ineligible. No-op benchmark revisions count as unsuccessful. Rechecks and later attempts cannot increase the first-pair rate. The table includes development cases, so this is descriptive and cannot measure out-of-sample reliability. Local indices and service percentages have different meanings. The archive documents the earlier editor and its former target.
+
+## Archived editor
+
 Draftscope 2.1 is a teaching and editing tool. It has no access to Turnitin's private model. An existing AI Writing PDF can be read locally. This does not submit anything, verify its origin or provide a new scan.
 
 ## Six fictional MBA reports

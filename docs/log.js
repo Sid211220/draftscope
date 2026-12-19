@@ -1,7 +1,9 @@
 'use strict';
 function scoreLabel(r){
  if(!r)return '—';
- return (r.drop>0?'−':r.drop<0?'+':'')+Math.abs(r.drop)+' pts'+(r.inRange?' · in range':'');
+ const points=(r.drop>0?'−':r.drop<0?'+':'')+Math.abs(r.drop)+' pts';
+ if(r.relative===null)return points+' · no baseline';
+ return points+(r.strong?' · ≥95%':r.inRange?' · ≥90%':'');
 }
 function updateTargets(){
  const rows=extData();
@@ -15,9 +17,9 @@ function updateTargets(){
  const status=[1,2].map(j=>t[j]==null?'Untested':/^\*%?$/.test(t[j])?'*% (1–19%)':Pairs.official(t[j])!=null?Pairs.official(t[j])+'%':t[j].toUpperCase()==='N/A'?'Unavailable':'Verify the AI Writing page');
  $('official').textContent='Original · '+status[0]+'     /     Revision · '+status[1];
  const known=Pairs.official(t[1]);
- $('band').textContent=known==null?'An exact change needs two numerical readings for the same service.':known===0?'The starting reading is zero. A reduction is impossible.':'A 10–15 point decrease from '+known+'% would be '+(known-15)+'–'+(known-10)+'%.'+(known<35?' Values from 1 to 19 are suppressed in current reports.':'');
+ $('band').textContent=known==null?'A suppressed or missing score cannot give an exact reduction.':known===0?'The starting reading is zero. Relative reduction is undefined.':'For a 90% reduction from '+known+'%, the reading must be at most '+known/10+'%. For 95%, it must be at most '+known/20+'%. A suppressed score cannot confirm either threshold.';
  const seen=rows.filter(([s,a,b])=>s!=='Turnitin'&&Pairs.value(a)!=null&&Pairs.value(b)!=null);
- $('targetSummary').textContent=seen.length?seen.length+' other paired service'+(seen.length===1?'':'s')+' recorded. Each change is calculated within that service.':'Enter actual readings below. A 10–15 point drop from 100% means a revision score of 85–90%.';
+ $('targetSummary').textContent='The minimum is a 90% relative reduction on the same service. A drop from 100% to 5% qualifies for both 90% and 95%. '+seen.length+' other service pairs recorded.';
 }
 function showProse(){
  updateTargets();

@@ -7,7 +7,7 @@
   const x=parse(a),y=parse(b);
   if(x===null||y===null)return null;
   const drop=Number((x-y).toFixed(4));
-  return {drop,inRange:drop>=10&&drop<=15};
+  return {drop,relative:x>0?100*(x-y)/x:null,inRange:x>0&&y<=x/10,strong:x>0&&y<=x/20};
  }
  function prose(raw){
   let table=false,refs=false,total=0;
