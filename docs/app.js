@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id),D=Draft,orig=$('source'),rev=$('target')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const nfmt=n=>n.toLocaleString('en-US');
 const services=Object.keys(urls);
+let preferred='quality';
 let busy=false,controller,showing=false,sample=false,method='',timer,shortname='Report',snapshot='',manual=false;
 function icons(){
  document.querySelectorAll('[data-i]').forEach(i=>{
@@ -25,7 +26,7 @@ function page(id){
  document.querySelectorAll('nav button').forEach(b=>{const active=b.dataset.page===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(location.hash!=='#'+id&&(/^(?:https?|file):$/.test(location.protocol)))try{history.replaceState(null,'','#'+id)}catch{} if(id==='scores')renderScores();window.scrollTo(0,0);
 }
-const hints={cost:'Moves a six-part make-or-buy calculation to a note. Both annual savings and break-even volume must reconcile.',discussion:'Keeps the source text intact and adds questions for faculty review. Requires 150 words.',decision:'Revises decisions and comparisons. Protects table rows and reports unchanged wording.',ollama:'Uses the model configured on your local Ollama server.',board:'Replays the documented Northline revision. New reports use Decision memo.',plain:'Shortens common phrases and restructures some sentences using local rules.',light:'Shortens familiar phrases while keeping the sentence structure.',neural:'Optional Qwen model. Requires WebGPU and a one-time download of several hundred MB.'};
+const hints={quality:'Qwen 3 · 4B runs in this browser. First load is about 2.9–4 GB. Each sentence is checked separately.',cost:'Moves a six-part make-or-buy calculation to a note. Both annual savings and break-even volume must reconcile.',discussion:'Keeps the source text intact and adds questions for faculty review. Requires 150 words.',decision:'Revises decisions and comparisons. Protects table rows and reports unchanged wording.',ollama:'Uses the model configured on your local Ollama server.',board:'Replays the documented Northline revision. New reports use Decision memo.',plain:'Shortens common phrases and restructures some sentences using local rules.',light:'Shortens familiar phrases while keeping the sentence structure.',neural:'Optional Qwen model. Requires WebGPU and a one-time download of several hundred MB.'};
 function markChanges(){
  const x=orig.value.split(/(\s+)/),y=rev.value.split(/(\s+)/);let html='';
  const part=(a,b)=>{if(a===b)return esc(a);return (a?'<del>'+esc(a)+'</del> ':'')+(b?'<ins>'+esc(b)+'</ins>':'')};
@@ -85,19 +86,22 @@ function sync(){
  $('leftcount').textContent=nfmt(a)+' words';$('rightcount').textContent=nfmt(b)+' words';
  $('empty').hidden=!!rev.value||showing;
  $('modehint').textContent=hints[$('mode').value];
+ $('stylePanel').hidden=!['quality','neural','ollama'].includes($('mode').value);
+ $('styleSample').disabled=$('forgetStyle').disabled=busy;
+ $('styleCount').textContent=$('styleSample').value.length+' / 650';
  $('origin').hidden=!$('origin').textContent;
  $('copy').disabled=$('export').disabled=!b||busy;
  $('rewrite').disabled=busy||!a;
  $('clear').disabled=busy||(!a&&!b);$('mode').disabled=$('bakery').disabled=$('example').disabled=$('import').disabled=busy;
  orig.readOnly=rev.readOnly=busy;
- $('cancel').hidden=!busy||!controller||!['neural','ollama'].includes($('mode').value);$('changes').hidden=busy||!b||!a;$('compare').hidden=busy||!a||!b;
+ $('cancel').hidden=!busy||!controller||!['quality','neural','ollama'].includes($('mode').value);$('changes').hidden=busy||!b||!a;$('compare').hidden=busy||!a||!b;
  $('rewrite').className=b?'outline':'primary';$('rewrite').lastChild.nodeValue=b?'Rewrite again':'Rewrite text';
  $('review').hidden=busy||!b;
  if(b)$('review').innerHTML=stats()+'<button class="quiet" id="savePair">Download both</button>';
  $('savePair')?.addEventListener('click',()=>exportStudy());auditView();compareInfo();
 }
 function initSource(value,name,isExample=false){
- auditPlan=null;$('mode').value=isExample?'board':'decision';
+ $('status').textContent='';auditPlan=null;$('mode').value=isExample?'board':preferred;
  diff(false);orig.value=value;orig.scrollTop=0;rev.value='';sample=isExample;shortname=isExample?'Northline':(name||'Report').replace(/\.\w+$/,'').replace(/[^\w -]/g,'').slice(0,60)||'Report';
  $('origin').textContent=isExample?'AI sample':name||'';$('known').value=isExample?'AI-generated':'Unknown';resetReadings();snapshot='';method='';sync();
 }
@@ -106,7 +110,7 @@ function resetReadings(){
  document.querySelectorAll('#external input').forEach(i=>{i.value='';i.setCustomValidity('')});$('notes').value='';if(manual)toast('Manual readings cleared because the drafts changed.');manual=false;
 }
 async function replaceOK(){
- if(!rev.value&&(!orig.value||sample)&&!manual)return true;
+ if(!rev.value&&(!orig.value||sample||orig.value===bakeryExample)&&!manual)return true;
  return await ask('Replace this study?','Any drafts and readings in this tab will be replaced. Export the study first if you want to keep them.',[['cancel','Cancel'],['ok','Replace']])==='ok';
 }
 async function loadFile(file){
@@ -126,15 +130,16 @@ async function rewrite(){
  const mode=$('mode').value;
  if(orig.value.length>180000)return toast('Use a section up to 180,000 characters.');
  if(rev.value&&(rev.value!==snapshot||manual)&&await ask('Replace this revision?','This replaces the edited text and any manual readings.',[['cancel','Keep draft'],['ok','Replace']])!=='ok')return;
- if(mode==='neural'&&!window.acceptedNeural){
-  if(await ask('Run Qwen in this browser?','This downloads several hundred MB of model data from Hugging Face if needed. It requires WebGPU and may take a few minutes. Text stays in your browser. Review all claims in the result.',[['cancel','Cancel'],['ok','Load model']])!=='ok')return;
-  window.acceptedNeural=true;
+ if(['quality','neural'].includes(mode)&&!window['accepted_'+mode]){
+  const size=mode==='quality'?'Qwen 3 (4B) downloads about 2.9–4 GB':'Qwen 2.5 (0.5B) downloads several hundred MB';
+  if(await ask('Run Qwen in this browser?',size+' from Hugging Face the first time. It requires WebGPU. Text stays in your browser. The weights are already trained. Check the revised meaning.',[['cancel','Cancel'],['ok','Load model']])!=='ok')return;
+  window['accepted_'+mode]=true;
  }
  busy=true;controller=new AbortController();diff(false);sync();
  const notice=t=>$('status').textContent=t;
  try{
-  notice('Revising…');
-  const result=mode==='cost'?CostReview.apply(orig.value):mode==='discussion'?Discussion.apply(orig.value):mode==='board'?Board.apply(orig.value):['neural','ollama'].includes(mode)?await files.neural(orig.value,notice,controller.signal,mode):Revision.local(orig.value,mode);
+  delete $('status').dataset.failed;notice('Revising…');
+  const result=mode==='cost'?CostReview.apply(orig.value):mode==='discussion'?Discussion.apply(orig.value):mode==='board'?Board.apply(orig.value):['quality','neural','ollama'].includes(mode)?await files.neural(orig.value,notice,controller.signal,mode):Revision.local(orig.value,mode);
   const {value,skipped,mode:plan}=result;
   if(controller.signal.aborted)return;
   if(rev.value!==value)resetReadings();
@@ -144,11 +149,14 @@ async function rewrite(){
   else if(plan==='cost')toast('Cost note created. Review the original details and assumptions below.');
   else if(plan==='mismatch')toast('The source numbers do not reconcile. No changes were made.');
   else if(!Revision.changed(orig.value,value))toast('No wording changed. See the edit review for details.');
-  else if(skipped)toast('Used local edits or kept the original in '+skipped+' passage(s). See Passage review for details.');
+  else if(skipped)toast('Used local edits or kept the original in '+skipped+(result.unit==='sentence'?' sentence(s).':' passage(s).')+' See Passage review for details.');
   else toast('Revision ready. Review the meaning and figures before exporting.');
   if(innerWidth<781)$(value===orig.value?'editStatus':'target').scrollIntoView({block:'center'});
- }catch(e){if(!controller.signal.aborted)toast('Could not run the model. '+e.message.slice(0,145)+' Try Plain English.')}
- finally{busy=false;controller=null;notice('');sync()}
+ }catch(e){if(!controller.signal.aborted){
+   notice('Model did not complete. '+String(e.message).slice(0,145)+' Previous draft unchanged. Try Decision memo for local rules.');
+   $('status').dataset.failed='1';
+  }}
+ finally{busy=false;controller=null;if(!$('status').dataset.failed)notice('');sync()}
 }
 function initManual(){
  $('external').innerHTML='<table><thead><tr><th>Service</th><th>Original (%)</th><th>Revision (%)</th><th>Change</th></tr></thead><tbody>'+services.map((s,i)=>'<tr><td>'+serviceLink(s)+'</td>'+[0,1].map(j=>'<td><input type="text" maxlength="12" id="r'+i+j+'" aria-label="'+s+(j?' revision':' original')+'" placeholder="Untested" autocomplete="off"></td>').join('')+'<td id="change'+i+'">—</td></tr>').join('')+'</tbody></table>';
@@ -201,9 +209,9 @@ async function exportStudy(){
   if(tested&&report.textSHA256[0]===BoardMemory.original&&(tested!=='Final board memo'||report.textSHA256[1]===BoardMemory.revised)){
     report.historicalTrial={observed:'2026-12-18',version:tested,readings:trialHistory.filter(x=>x[0]==='Original report'||x[0]===tested),columns:['Version','ZeroGPT','Pangram 4.1'],Turnitin:null};
   }
-  if(auditPlan?.source===a&&snapshot===b){report.editReview={mode:auditPlan.mode,fallbackBoard:auditPlan.fallbackBoard,checks:auditPlan.checks||[],changed:Revision.changed(a,b),accepted:auditPlan.accepted,localEdits:auditPlan.localEdits,unchanged:auditPlan.kept};}
+  if(auditPlan?.source===a&&snapshot===b){report.editReview={engine:auditPlan.engine,styleExample:auditPlan.styleExample,mode:auditPlan.mode,fallbackBoard:auditPlan.fallbackBoard,checks:auditPlan.checks||[],changed:Revision.changed(a,b),accepted:auditPlan.accepted,localEdits:auditPlan.localEdits,unchanged:auditPlan.kept};}
   if(method==='Northline replay'&&snapshot===b){const res=Board.apply(a);if(res.value===b)report.rewrite={kind:res.mode,checks:res.math?.checks};}
-  const summary=['DRAFTSCOPE    /    FACULTY STUDY',report.time,'','Original source (declared) — '+report.origin,'Editor — '+report.editor+(report.manualEdits?' + manual edits':''),'Word counts — '+D.count(a)+' original, '+D.count(b)+' revision','Selected numbers and citations — '+(report.numericAndCitationCheck?'matched':'review required'),'','LOCAL STYLE INDICES     Original / Revision',...report.local.map(m=>m.name+'     '+(m.original.index??'Unscored')+' / '+(m.revision.index??'Unscored')),'','INDEPENDENT READINGS     Original / Revision (manually entered, percent where numeric)',...report.independent.map(([s,x,y])=>s+'     '+(x??'Untested')+' / '+(y??'Untested')+'     '+scoreLabel(Pairs.change(x,y,s==='Turnitin'))),'',report.notes,'','The three experimental classifiers use HC3 English Q&A. An index of 0–100 measures style resemblance. It cannot establish authorship or misconduct. Independent readings were entered by the user. An asterisk is a suppressed score. No external result is independently verified.','Draftscope 2.2 · https://huggingface.co/datasets/Hello-SimpleAI/HC3'].join('\n');
+  const summary=['DRAFTSCOPE    /    FACULTY STUDY',report.time,'','Original source (declared) — '+report.origin,'Editor — '+report.editor+(report.manualEdits?' + manual edits':''),'Word counts — '+D.count(a)+' original, '+D.count(b)+' revision','Selected numbers and citations — '+(report.numericAndCitationCheck?'matched':'review required'),'','LOCAL STYLE INDICES     Original / Revision',...report.local.map(m=>m.name+'     '+(m.original.index??'Unscored')+' / '+(m.revision.index??'Unscored')),'','INDEPENDENT READINGS     Original / Revision (manually entered, percent where numeric)',...report.independent.map(([s,x,y])=>s+'     '+(x??'Untested')+' / '+(y??'Untested')+'     '+scoreLabel(Pairs.change(x,y,s==='Turnitin'))),'',report.notes,'','The three experimental classifiers use HC3 English Q&A. An index of 0–100 measures style resemblance. It cannot establish authorship or misconduct. Independent readings were entered by the user. An asterisk is a suppressed score. No external result is independently verified.','Draftscope 2.3 · https://huggingface.co/datasets/Hello-SimpleAI/HC3'].join('\n');
   const recorded=report.historicalTrial?'\n\nRecorded separately on 18 December 2026 · Original / Revision\nZeroGPT    100% / '+report.historicalTrial.readings[1][1]+'\nPangram 4.1    100% / '+report.historicalTrial.readings[1][2]+'\nTurnitin    Untested / Untested\nThese historical readings apply only to these texts.':'';
   zip.file('Study.txt',summary+recorded+'\n\nConnected API readings\n'+(report.api.length?JSON.stringify(report.api,null,2):'None')+'\n\nComparison\n'+JSON.stringify(report.changes,null,2));zip.file('Evidence.json',JSON.stringify(report,null,2));zip.file('Original.txt',a);zip.file('Revision.txt',b);
   zip.file('Original.docx',await files.docx(a));zip.file('Revision.docx',await files.docx(b));
@@ -216,8 +224,10 @@ function events(){
  $('bakery').onclick=async()=>{if(await replaceOK()){initSource(bakeryExample,'Bakery · AI sample');$('known').value='AI-generated';sync()}};
  $('example').onclick=async()=>{if(await replaceOK()){$('mode').value='board';initSource(exampleText,'',true)}};
  $('clear').onclick=async()=>{if(await replaceOK()){initSource('','');orig.focus()}};
- orig.oninput=()=>{if($('mode').value==='board'&&orig.value!==exampleText)$('mode').value='decision';if(sample){sample=false;$('origin').textContent='';$('known').value='Unknown';shortname='Report'}resetReadings();if(showing)diff(false);sync()};
- rev.oninput=()=>{resetReadings();sync()};$('mode').onchange=sync;$('rewrite').onclick=rewrite;
+ orig.oninput=()=>{if($('mode').value==='board'&&orig.value!==exampleText)$('mode').value=preferred;if(sample||$('origin').textContent==='Bakery · AI sample'){sample=false;$('origin').textContent='';$('known').value='Unknown';shortname='Report'}resetReadings();if(showing)diff(false);sync()};
+ rev.oninput=()=>{resetReadings();sync()};$('mode').onchange=()=>{if(['quality','neural','ollama','light','plain','decision'].includes($('mode').value))preferred=$('mode').value;sync()};
+ $('forgetStyle').onclick=()=>{$('styleSample').value='';sync()};
+ $('styleSample').oninput=()=>{$('styleCount').textContent=$('styleSample').value.length+' / 650'};$('rewrite').onclick=rewrite;
  $('cancel').onclick=()=>{controller?.abort();$('status').textContent='Stopping after the current operation…'};
  $('changes').onclick=()=>diff(!showing);
  $('import').onclick=()=>$('file').click();
@@ -229,6 +239,6 @@ function events(){
  $('export').onclick=async()=>{const q=await ask('Download revision','Export as a new text document. Check any claims, numbers and citations before sharing.',[['cancel','Cancel'],['txt','TXT'],['docx','Word (.docx)']]);if(q==='txt'||q==='docx')try{files.download(q==='txt'?new Blob([rev.value],{type:'text/plain;charset=utf-8'}):await files.docx(rev.value),shortname+'-revision.'+q)}catch(e){reportError(e)}};
  $('save').onclick=exportStudy;
 }
-icons();initManual();setupComparisons();$('logOfficial').onclick=()=>{$('r00').scrollIntoView({block:'center'});$('r00').focus({preventScroll:true})};initSource(exampleText,'',true);bench();events();labInit();Trials.init();Frequency.init();
+icons();initManual();setupComparisons();$('logOfficial').onclick=()=>{$('r00').scrollIntoView({block:'center'});$('r00').focus({preventScroll:true})};initSource(bakeryExample,'Bakery · AI sample');$('known').value='AI-generated';bench();events();labInit();Trials.init();Frequency.init();
 function openSection(){const id=location.hash.slice(1);if(['write','scores','trials','method'].includes(id))page(id)}
 window.addEventListener('hashchange',openSection);openSection();

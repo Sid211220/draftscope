@@ -5,6 +5,19 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import server
 class Test(unittest.TestCase):
+    def test_local_options(self):
+        self.assertEqual(set(server.EXTRAS),{'qwen3:14b','qwen3.5:27b','qwen3.5:35b'})
+        with self.assertRaises(ValueError):server.pull_extra('unknown:model')
+        with patch.dict(os.environ,{'DRAFTSCOPE_PORT':'5555'}):
+            with self.assertRaises(ValueError):server.endpoint()
+        def fake(req):
+            self.assertFalse(req['think'])
+            self.assertEqual(req['format']['minItems'],2)
+            self.assertEqual(req['format']['maxItems'],2)
+            return {'message':{'content':'["First.","Second."]'}}
+        self.assertEqual(server.aligned(fake,'local',['First.','Second.']),['First.','Second.'])
+        with self.assertRaises(ValueError):server.aligned(fake,'local',['X'*5000])
+        with self.assertRaises(ValueError):server.aligned(lambda req:{'message':{'content':'[]'}},'local',['Sentence.'])
     def test_scores(self):
         with patch.dict(os.environ,{k:'fake' for k in server.KEYS.values()},clear=True):
             for name,obj,expected in [

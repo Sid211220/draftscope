@@ -28,7 +28,7 @@ function compareInfo(){
  let summary='';
  if(current){
   const label=(n,t)=>n+' '+t+(n===1?'':'s');
-  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit'),label(plan.localEdits,'local edit'),label(plan.kept,'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected line')].join(' · ');
+  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit'),label(plan.localEdits,'local edit'),label(plan.kept,plan.unit==='sentence'?'unchanged sentence':'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected line')].join(' · ');
   else if(plan.mode==='discussion')summary='Questions appended. Original wording preserved.';
   else if(plan.mode==='no-fit')summary='No cost comparison matched. Use Decision memo for ordinary prose.';
   else if(plan.mode==='no-questions')summary='Questions skipped. At least 150 words and no existing discussion section are required.';
@@ -61,9 +61,9 @@ function caution(){
  $('domain').hidden=!(dense(orig.value)||dense(rev.value)||info.same&&rev.value);
  $('domain').textContent=(info.same&&rev.value?'The drafts have identical wording. ':'')+(dense(orig.value)||dense(rev.value)?'This looks like a table or a figure-heavy report. The local models learned from short answers and can give near-zero readings even for generated financial reports. Use the source evidence.':'');
 }
-async function bridge(provider,text,signal){
+async function bridge(provider,text,signal,extra={}){
  if(!localBridge)throw Error('Use the optional local server.');
- const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Draftscope':'1'},body:JSON.stringify({provider,text}),signal});
+ const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Draftscope':'1'},body:JSON.stringify({provider,text,...extra}),signal});
  const out=await response.json();
  if(!response.ok||out.error)throw Error(out.error||'Service unavailable.');
  return out;
@@ -72,7 +72,42 @@ function showReadings(){
  $('apiResults').innerHTML=apiRecords.length?asTable(['Service','Text','Measure','Response'],apiRecords.map(r=>[esc(r.provider),r.side,esc(r.result.metric),Object.entries(r.result).filter(([k])=>k!=='metric').map(([k,v])=>esc(k)+' '+esc(v)+'%').join(' · ')])):'';
 }
 function clearAPI(){apiRecords=[];generation++;showReadings()}
+let runningModel='',defaultLaptop='',installedExtras=[],fetchingModel=false;
+function initLarger(status){
+ const choice=$('largerChoice'),install=$('installModel'),use=$('useModel'),note=$('largerNote');
+ if(status){defaultLaptop=status.modelName;installedExtras=status.installed||[];choice.options[0].textContent=defaultLaptop+' · default'}
+ const refresh=()=>{
+  const name=choice.value,here=Boolean(defaultLaptop),installed=!name||installedExtras.includes(name);
+  install.hidden=!here||installed;use.hidden=!here||!installed;
+  note.textContent=!here?'Downloads require the laptop edition. This page will not install anything.':installed?'Available on this laptop. Selecting a model makes no changes until you choose Use model.':'Download only if you have enough disk space and memory. This is optional. No text or writing sample is uploaded.';
+ };
+ const select=()=>{
+  if(busy||fetchingModel||!defaultLaptop||choice.value&&!installedExtras.includes(choice.value))return;
+  runningModel=choice.value;
+  const label=runningModel||defaultLaptop;
+  $('mode').querySelector('option[value="ollama"]').textContent=label+' · laptop';
+  preferred='ollama';$('mode').value='ollama';hints.ollama='Running '+label+' on this laptop. Review all claims and figures.';sync();
+  note.textContent=label+' selected. The model will load on the next rewrite.';
+ };
+ choice.onchange=refresh;use.onclick=select;
+ install.onclick=async()=>{
+   const tag=choice.value;
+   if(!tag||!defaultLaptop||busy||fetchingModel)return;
+   const display=choice.selectedOptions[0].textContent;
+   if(await ask('Download '+display+'?','Ollama will download this optional model to this computer. It may use most of your memory and CPU or GPU when running. The 27B and 35B options can be impractical on a 32 GB laptop. Your other apps may slow down. The default stays available.',[['cancel','Cancel'],['ok','Download']])!=='ok')return;
+   fetchingModel=choice.disabled=install.disabled=true;
+   note.textContent='Downloading '+display+' through Ollama. Leave the laptop edition running.';
+   try{
+    const res=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Draftscope':'1'},body:JSON.stringify({provider:'LocalDownload',model:tag,confirmed:true})});
+    const obj=await res.json();if(!res.ok||!obj.installed?.includes(tag))throw Error();
+    installedExtras=obj.installed;refresh();note.textContent='Download verified. Choose Use model when ready.';
+   }catch{note.textContent='Could not verify the download. Check Ollama, free space and your connection. Your previous choice is unchanged.'}
+   finally{fetchingModel=choice.disabled=install.disabled=false}
+ };
+ refresh();
+}
 async function labInit(){
+ initLarger(null);
  for(const [id,box] of [['copyA',orig],['copyB',rev]])$(id).onclick=async()=>{
   if(!box.value.trim())return toast('That draft is empty.');
   try{await navigator.clipboard.writeText(box.value);toast('Copied. Paste only into a service approved for this document.')}
@@ -82,7 +117,12 @@ async function labInit(){
  try{
   const res=await fetch('/api/status');if(!res.ok)return;
   const status=await res.json();
-  if(status.model)$('mode').add(new Option('Ollama on device','ollama'));
+  if(status.model){
+   const model=status.modelName||'Ollama';
+   $('mode').add(new Option(model+' · laptop','ollama'),0);if(Array.isArray(status.installed))initLarger(status);
+   hints.ollama='Runs '+model+' on this laptop. Your drafts and example go only to the local editor.';
+   if(!busy&&!rev.value&&$('mode').value==='quality'){preferred='ollama';$('mode').value=preferred;sync()}
+  }
   if(!status.services?.length)return;
   for(let service of status.services)if(Object.hasOwn(urls,service))$('provider').add(new Option(service,service));
   $('apiPanel').hidden=false;

@@ -4,9 +4,24 @@ Open [Draftscope](https://sid211220.github.io/draftscope/) or the standalone HTM
 
     python -m http.server 8074 --bind 127.0.0.1 --directory docs
 
-Open http://127.0.0.1:8074/. No account or API key is required for local scores. Neural rewrite uses an optional Qwen2.5-0.5B-Instruct download from Hugging Face, WebGPU and Transformers.js. If your browser or policy blocks it, Plain English and Light edit still work. The application stores no document text between sessions. The browser may cache the neural model.
+Open http://127.0.0.1:8074/. No account or API key is required for local scores. The default browser model uses Qwen3-4B-Instruct-2507, WebGPU and Transformers.js. Its first download from Hugging Face is roughly 2.9 to 4 GB. Qwen2.5-0.5B-Instruct remains a smaller option. If your browser or policy blocks it, Plain English and Light edit still work. The application stores no document text between sessions. The browser may cache the neural model.
 
-## Draftscope 2.2
+## Draftscope 2.3
+
+The 9B laptop editor and 4B browser editor review one sentence at a time. Open **Review passages** to see which edits came from the model, which used local rules and which retained the original. Check every claim before using a revision. The software can miss changes in meaning even when all numbers match.
+
+The [bakery investigation](research/BAKERY.md) and [development readings](research/development-23.csv) document four fictional cases. ZeroGPT and Copyleaks both showed 100% before and after the 9B edits on all four. No detector score determines which edits are kept.
+
+## Laptop edition
+
+Open the local site on http://127.0.0.1:8074/ with the optional server. For a standard installation, install the official Ollama package, run ollama pull qwen3.5:9b and start the server from PowerShell with the following commands. The server expects Ollama on loopback port 11434. Set cloud access off in Ollama. Never expose this service to the network.
+
+    $env:DRAFTSCOPE_MODEL = 'qwen3.5:9b'
+    python server.py
+
+The model menu will show your local model when configured. Under Larger laptop models, optional choices include Qwen 3 14B, Qwen3.5 27B and Qwen3.5 35B. The app asks before downloading weights. These downloads need approximately 9.3, 17 and 22 GB of disk space respectively. Leave extra memory for the operating system, browser and model context. The two largest options may cause severe memory pressure on a 32 GB laptop. The local editor can use substantial CPU or supported GPU resources. No extra models load automatically. The on-device edition uses a structured JSON array and checks each proposed sentence individually. In both larger modes the review can reject a sentence and apply a local edit or preserve that sentence. Review all claims before exporting. The optional writing sample guides the current model in memory and stays out of the exported evidence. The server receives the writing sample with each request to the configured local model. No training job is started.
+
+## Draftscope 2.2 archive
 
 Choose **Bakery sample** and run **Rewrite text**. The 191-word fictional case reproduces a failure in the earlier rules. Open **Passage review** to see which lines changed, why a passage was protected or why a proposed neural edit failed review. Reasons are kept for the current pair and included in the study export. A passage can stay unchanged if no suitable rule applies. Check assumptions and meaning yourself.
 

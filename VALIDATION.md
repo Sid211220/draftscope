@@ -1,5 +1,9 @@
 # Interpreting Draftscope results
 
+## Version 2.3 development checks
+
+The [9B editing test](research/BAKERY.md) covers four fictional reports. The [separate log](research/development-23.csv) contains the development observations, including multiple versions of one report. Scribbr readings are unverified. A missing result is never a zero. The archive below predates these cases. The 100-report evaluation uses fresh inputs and a frozen editor. A score reduction alone cannot confirm that a revision retained the original meaning.
+
 ## Reading the frequency chart in 2.2
 
 The public log includes synthetic case reports, the Northline evidence archive and 100 HC3 finance pairs. A repeat is a new check on the same input by the same tester. An unchanged benchmark answer reuses its cached score. The second copy of each Northline local baseline is treated as reuse because the exports do not establish a separate check. Reused values appear separately and never count as new readings. Exports of the same events and stale results do not add observations.

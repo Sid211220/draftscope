@@ -6,8 +6,14 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const down=s=>s.replace(/^(The|A|An|We|They|It|Our|This|These|Those|Management|Staff)\b/,w=>w.toLowerCase());
 const words=s=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ')||'';
 const changed=(a,b)=>words(a)!==words(b);
-const qualifiers=s=>(s.toLowerCase().replace(/’/g,"'").match(/\b(?:cannot|no|not|never|without|unless|may|might|can|could|must|will|would|should|shall|if|[a-z]+n't|at least|at most|up to|less than|more than|under|above|below|only|about|approximately)\b/g)||[]).sort().join('|');
-const measures=s=>(s.match(/[-+−]?[£$€₹]?\d+(?:[.,]\d+)*(?:%|[- ](?:million|billion|thousand|kg|kilograms?|acres?|loaves|units?|hours?|days?|months?|weeks?|years?|minutes?|customers?|orders?|employees?|per (?:month|year|day|hour)))?/gi)||[]).join('|').toLowerCase();
+const qualifiers=s=>(s.toLowerCase().replace(/’/g,"'").match(/\b(?:cannot|no|not|never|without|unless|may|might|can|could|must|will|would|should|shall|if|[a-z]+n't|at least|at most|up to|less than|more than|under|above|below|only|about|approximately|roughly|nearly|almost|estimated|potential(?:ly)?|theoretically|primarily|likely|appears?|seems?)\b/g)||[]).sort().join('|');
+const measures=s=>(s.replace(/(\d) (?:a|an|each|every|per) (hour|day|week|month|year|acre|unit|order)\b/gi,'$1 per $2').match(/[-+−]?[£$€₹]?\d+(?:[.,]\d+)*(?:%|[- ](?:million|billion|thousand|kg|kilograms?|acres?|loaves|units?|hours?|days?|months?|weeks?|years?|minutes?|customers?|orders?|employees?|per (?:month|week|year|day|hour|acre|unit|order))\b)?/gi)||[]).join('|').toLowerCase();
+function constraints(s){
+ const q=qualifiers(s).split('|').filter(Boolean);
+ const m=measures(s).split('|').filter(Boolean);
+ return 'Use exactly the following condition and certainty words, with duplicates. '+(q.length?q.join(', '):'None.')+
+ '. Do not introduce or omit modal verbs, negatives, or conditions.'+(m.length?' Preserve these values in order. '+m.join(', ')+'.':'');
+}
 const names=s=>(s.replace(/(^|[.!?]\s+)[A-Z][a-z]+\b/g,' ').match(/\b[A-Z][a-zA-Z]{1,}\b/g)||[]).sort().join('|');
 function difference(a,b){
  const missing=[],added=b.split('|').filter(Boolean);
@@ -23,8 +29,29 @@ function review(src,value){
  if(!value?.trim())return ['Empty model output'];
  if(E.norm(src)===E.norm(value))return ['Model repeated the input'];
  const reasons=[];
+ const written=x=>(x.toLowerCase().match(/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|double|triple|twice|percent|percentage)\b/g)||[]).join('|');
+ if(written(src)!==written(value))reasons.push('Written number or proportion changed'+difference(written(src),written(value)));
+ const agency=x=>(x.toLowerCase().match(/\b(?:forc(?:ed|es?|ing)|compel(?:s|led|ling)?|oblig(?:es?|ed|ing)|prompt(?:s|ed|ing)?)\s+.{1,48}?\bto\b/g)||[]).length;
+ if(agency(src)!==agency(value))reasons.push('Check who prompted the action and who performed it');
+ const sides=x=>x.toLowerCase().split(/\b(?:allows?|enables?|permits?|causes?|prevents?|requires?|leads? to|depends? on|results? in|because|before|after)\b/);
+ const [left,right]=sides(src), [proposedLeft,proposedRight]=sides(value);
+ if(left&&right&&proposedLeft&&proposedRight){
+  const terms=x=>new Set((x.match(/[\p{L}]{5,}/gu)||[]).map(w=>w.replace(/(?:ing|ed|s)$/,'')));
+  const common=(x,y)=>[...terms(x)].filter(t=>terms(y).has(t)).length;
+  const crossed=common(left,proposedRight)+common(right,proposedLeft);
+  if(crossed>=2&&crossed>common(left,proposedLeft)+common(right,proposedRight))reasons.push('Possible reversal of cause, condition or timing');
+ }
  if(!changed(src,value))reasons.push('Only formatting, case or punctuation changed');
  const before=D.numbers(src).join('|'),after=D.numbers(value).join('|');
+ const periods=x=>(x.toLowerCase().match(/\b(?:daily|weekly|monthly|quarterly|annually|hourly|yearly|morning|afternoon|evening|noon|midnight|saturdays?|sundays?|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|january|february|march|april|june|july|august|september|october|november|december)\b/g)||[]).sort().join('|');
+ if(periods(src)!==periods(value))reasons.push('Calendar or frequency changed'+difference(periods(src),periods(value)));
+ const initial=x=>x.match(/^[A-Z][\p{L}’'-]+(?=\s)/u)?.[0];
+ for(const [x,y] of [[src,value],[value,src]]){
+  const w=initial(x);
+  if(w&&!w.endsWith('ing')&&!/^(?:The|A|An|I|We|He|She|They|His|Her|Our|Their|Its|It|Most|This|That|These|Those|Each|If|After|At|As|Before|In|For|From|To|No|By|On|During|While|With|Without|Because|When|Unless|Since|Now|However|Both|All|Any|Some|Only|There|Another|Although|But|Instead|Under|Over|Of|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)$/.test(w)&&!y.toLowerCase().includes(w.toLowerCase())){
+    reasons.push('Check sentence-initial term “'+w+'”');break;
+  }
+ }
  if(before!==after)reasons.push('Number, sign, currency or order changed'+difference(before,after));
  else if(!D.intact(src,value))reasons.push('Quote, source or citation changed');
  else if(measures(src)!==measures(value))reasons.push('Unit or time scale changed'+difference(measures(src),measures(value)));
@@ -126,7 +153,7 @@ function local(text,mode='decision'){
  if(!D.intact(text,out))return {mode:'review',value:text,checks:[{line:1,outcome:'Unchanged',reasons:['Final check of numbers and citations failed']}],log:[]};
  return {value:out,mode,seen,locked,changed:changedCount,checks,log};
 }
-async function model(text,generate,notify,signal){
+async function model(text,generate,notify,signal,options={}){
  const checkAbort=()=>{if(signal.aborted)throw Error('Stopped')};
  const lines=text.split('\n'),log=[],checks=[],lock=protect();
  let skipped=0,accepted=0,localEdits=0,kept=0;
@@ -144,18 +171,24 @@ async function model(text,generate,notify,signal){
   let offset=0,line='';
   for(const [j,s] of groups.entries()){
    checkAbort();notify('Reviewing line '+(i+1)+' of '+lines.length);
-   let value='',reasons=[];
+   let value='',reasons=[],first=[];
    if(D.count(s)>250)reasons=['Passage exceeds the 250-word limit'];
    else{
-    value=String((await generate(s))??'').trim().replace(/^((here is )?the )?(edited|revised|rewritten|new) (version|text|paragraph):\s*/i,'');
-    checkAbort();reasons=review(s,value);
+    for(let attempt=0;attempt<(options.retry?2:1);attempt++){
+     if(attempt){first=reasons;notify('Second attempt · line '+(i+1)+' of '+lines.length)}
+     value=String((await generate(s,first.join('. ')))??'').trim().replace(/^((here is )?the )?(edited|revised|rewritten|new) (version|text|paragraph):\s*/i,'');
+     checkAbort();reasons=review(s,value);
+     if(!reasons.length&&options.substantial&&!options.substantial(s,value))reasons=['Too little wording changed'];
+     if(!reasons.length)break;
+    }
    }
    let outcome='Neural edit';
    if(reasons.length){
     skipped++;value=local(s).value;
     if(changed(s,value)){outcome='Local edit';localEdits++}else{outcome='Unchanged';kept++;value=s}
    }else accepted++;
-   checks.push({line:i+1,part:j+1,outcome,reasons:reasons.length?reasons:['Passed all review checks']});
+   const final=reasons.length?reasons:['Passed all review checks'];
+   checks.push({line:i+1,part:j+1,outcome,reasons:first.length?['First attempt — '+first.join(' · '),'Second attempt — '+final.join(' · ')]:final});
    if(s!==value)log.push({line:i+1,before:s,after:value});
    const k=p.indexOf(s,offset);if(k<0)throw Error('Passage boundaries could not be verified.');
    line+=p.slice(offset,k)+value;offset=k+s.length;
@@ -167,5 +200,62 @@ async function model(text,generate,notify,signal){
  if(!D.intact(text,value))return {value:text,mode:'review',checks:[...checks,{line:1,outcome:'Unchanged',reasons:['Final check of numbers and citations failed']}],log:[]};
  return {value,checks,log,mode:'model',skipped,accepted,localEdits,kept};
 }
-g.Revision={local,review,model,changed};
+/* Keep a rejected proposal from discarding unrelated, well-formed sentence edits. */
+async function aligned(text,generate,notify,signal,substantial){
+ const abort=()=>{if(signal.aborted)throw Error('Stopped')};
+ const lines=text.split('\n'),lock=protect(),checks=[],log=[];
+ let accepted=0,kept=0,localEdits=0,skipped=0;
+ for(const [i,line] of lines.entries()){
+  abort();if(!line.trim())continue;
+  const held=lock(line);
+  if(held){checks.push({line:i+1,outcome:'Protected',reasons:[held]});continue}
+  const sections=line.split(/(?<=[.!?])(\s+)(?=[A-Z0-9])/),batches=[];
+  let part=0;
+  for(const [j,src] of sections.entries()){
+   if(j%2||!src.trim())continue;
+   const item={part:++part,src,j},n=D.count(src);
+   if(n<4||n>250||src.length>3700||!/[.!?]$/.test(src)){
+    checks.push({line:i+1,part,outcome:'Protected',reasons:[n>250||src.length>3700?'Over sentence limit':'Short or incomplete sentence']});continue;
+   }
+   const prev=batches.at(-1);
+   if(!prev||prev.items.length>=10||prev.size+n>115||prev.chars+src.length>4000)batches.push({items:[item],size:n,chars:src.length});
+   else{prev.items.push(item);prev.size+=n;prev.chars+=src.length}
+  }
+  for(const batch of batches){
+   const input=batch.items.map(t=>t.src);
+   notify('Reviewing line '+(i+1)+' of '+lines.length+' · '+input.length+' sentence'+(input.length===1?'':'s'));
+   let reply=await generate(input);
+   abort();
+   const valid=r=>Array.isArray(r)&&r.length===input.length&&r.every(x=>typeof x==='string');
+   if(!valid(reply)){notify('Retrying sentence alignment · line '+(i+1));reply=await generate(input,true);abort()}
+   for(const [k,{part,src,j}] of batch.items.entries()){
+    let dst=valid(reply)?reply[k].trim():'';
+    const reasons=valid(reply)?review(src,dst):['Model returned a different sentence count or invalid structure'];
+    if(!reasons.length&&!substantial(src,dst))reasons.push('Too little wording changed');
+    if(!reasons.length&&D.split(dst).length!==1)reasons.push('Unexpected sentence boundary');
+    if(!reasons.length&&/\b(?:staff|owner|manager|driver|supplier|instructor|team|customer|customers)\b/i.test(src)){
+     const roles=src.match(/\b(?:staff|owner|manager|driver|supplier|instructor|team|customer|customers)\b/gi)||[];
+     if(roles.some(role=>!dst.toLowerCase().includes(role.toLowerCase())))reasons.push('An identified participant was omitted');
+    }
+    const terms=x=>(x.toLowerCase().match(/\b(?:profit|proof|guarantee|guaranteed|definitely|always|exactly|all|none|every|first|second|third|fourth|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|am|pm)\b/g)||[]).sort().join('|');
+    if(terms(src)!==terms(dst)&&valid(reply))reasons.push('Change in quantity, time or strength of claim'+difference(terms(src),terms(dst)));
+    let outcome='Neural edit';
+    if(reasons.length){
+     skipped++;dst=local(src).value;
+     if(changed(src,dst)){outcome='Local edit';localEdits++}
+     else{outcome='Unchanged';dst=src;kept++}
+    }else accepted++;
+    sections[j]=dst;checks.push({line:i+1,part,outcome,reasons:reasons.length?reasons:['Passed sentence checks']});
+    if(dst!==src)log.push({line:i+1,before:src,after:dst});
+   }
+  }
+  lines[i]=sections.join('');
+ }
+ abort();const value=lines.join('\n');
+ checks.sort((a,b)=>a.line-b.line||(a.part||0)-(b.part||0));
+ if(!D.intact(text,value))return {value:text,mode:'review',checks:[{line:1,outcome:'Unchanged',reasons:['Final check of numbers and citations failed']}],log:[]};
+ return {value,checks,log,mode:'model',skipped,accepted,localEdits,kept,unit:'sentence'};
+}
+
+g.Revision={local,review,model,changed,constraints,aligned};
 })(globalThis);
