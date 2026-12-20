@@ -43,6 +43,10 @@
 <div class="row buttons"><button id="changes" hidden class="quiet"><i data-i="Split"></i><span>Show edits</span></button><button id="cancel" hidden class="outline">Stop</button><button class="primary" id="rewrite"><i data-i="WandSparkles"></i>Rewrite text</button><button id="compare" class="primary" hidden><i data-i="ChartColumn"></i>Compare scores</button></div></div>
 </div>
 <div class="foot"><div class="row"><i data-i="Info"></i><span id="modehint"></span></div><div id="filehint">TXT, DOCX or PDF · 12 MB max</div></div>
+<div id="secondPassSettings" class="stylePanel" hidden>
+<label><input type="checkbox" id="twoPass" autocomplete="off" aria-describedby="secondPassInfo"> <strong>Two-pass editing</strong> · Experimental</label>
+<p class="minor" id="secondPassInfo">Ask the laptop model to keep key details, then try a second wording for sentences that failed review. Accepted edits stay in place. This takes more time and processing power. Check the meaning before using the revision.</p>
+</div>
 <details class="stylePanel" id="largerModels"><summary>Larger laptop models <span>Optional · 9–22 GB each</span></summary>
 <p><strong>Download at your discretion.</strong> Keep 9B for everyday use. Large models can use most of your available memory and CPU, or GPU on supported systems. Your laptop may get warm, drain the battery faster or slow down. A larger model can still make mistakes.</p>
 <div class="extraRow"><label for="largerChoice">Laptop model</label><select id="largerChoice">

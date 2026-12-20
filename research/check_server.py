@@ -18,6 +18,16 @@ class Test(unittest.TestCase):
         self.assertEqual(server.aligned(fake,'local',['First.','Second.']),['First.','Second.'])
         with self.assertRaises(ValueError):server.aligned(fake,'local',['X'*5000])
         with self.assertRaises(ValueError):server.aligned(lambda req:{'message':{'content':'[]'}},'local',['Sentence.'])
+    def test_anchors(self):
+        def reply(req,reason='stop'):
+            row=json.loads(req['messages'][-1]['content'])[0]
+            self.assertEqual(row['anchors'],['may','six weeks'])
+            self.assertEqual(row['text'],'We may need six weeks.')
+            return {'message':{'content':'["We may need six weeks."]'},'done_reason':reason}
+        lines=['We may need six weeks.']
+        self.assertEqual(server.anchored(reply,'local',lines),lines)
+        with self.assertRaises(ValueError):
+            server.anchored(lambda req:reply(req,'length'),'local',lines)
     def test_scores(self):
         with patch.dict(os.environ,{k:'fake' for k in server.KEYS.values()},clear=True):
             for name,obj,expected in [
@@ -42,7 +52,7 @@ class Test(unittest.TestCase):
                 return r.status,b
             try:
                 self.assertEqual(run('/')[0],200)
-                self.assertEqual(json.loads(run('/api/status')[1]),{'services':[],'model':False})
+                self.assertEqual(json.loads(run('/api/status')[1]),{'services':[],'model':False,'twoPass':False})
                 self.assertEqual(run('/api/run','POST','https://example.org')[0],403)
                 self.assertEqual(run('/api/run','POST',host='example.org')[0],403)
                 self.assertEqual(run('/api/run','POST')[0],400)

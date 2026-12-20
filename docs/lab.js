@@ -28,7 +28,7 @@ function compareInfo(){
  let summary='';
  if(current){
   const label=(n,t)=>n+' '+t+(n===1?'':'s');
-  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit'),label(plan.localEdits,'local edit'),label(plan.kept,plan.unit==='sentence'?'unchanged sentence':'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected line')].join(' · ');
+  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit')+(plan.twoPass?' ('+plan.recovered+' from pass 2)':''),label(plan.localEdits,'local edit'),label(plan.kept,plan.unit==='sentence'?'unchanged sentence':'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected line')].join(' · ');
   else if(plan.mode==='discussion')summary='Questions appended. Original wording preserved.';
   else if(plan.mode==='no-fit')summary='No cost comparison matched. Use Decision memo for ordinary prose.';
   else if(plan.mode==='no-questions')summary='Questions skipped. At least 150 words and no existing discussion section are required.';
@@ -119,6 +119,7 @@ async function labInit(){
   const status=await res.json();
   if(status.model){
    const model=status.modelName||'Ollama';
+   $('secondPassSettings').dataset.supported=status.twoPass===true?'yes':'no';
    $('mode').add(new Option(model+' · laptop','ollama'),0);if(Array.isArray(status.installed))initLarger(status);
    hints.ollama='Runs '+model+' on this laptop. Your drafts and example go only to the local editor.';
    if(!busy&&!rev.value&&$('mode').value==='quality'){preferred='ollama';$('mode').value=preferred;sync()}

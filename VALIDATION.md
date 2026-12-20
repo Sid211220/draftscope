@@ -1,5 +1,11 @@
 # Interpreting Draftscope results
 
+## Experimental two-pass laptop editor
+
+We compared saved Qwen3.5 9B proposals on four fictional reports. The earlier editor changed 22 of 55 sentences. Asking the model to preserve a list of key details changed 20. Using that approach first and allowing one standard fallback for rejected edits changed 25, including 21 model edits and four local edits. On the bakery case, the total rose from 10 to 12 of 17 sentences. The model weights stayed the same.
+
+These are development counts. They measure wording changes only. In the first fresh report, 14 of 20 sentences changed and ZeroGPT and Copyleaks each returned 100% for both versions. One pair cannot establish a success rate. Neither service establishes how Turnitin would score the document.
+
 ## Version 2.3.1 editing checks
 
 The [sentence tests](research/check-fidelity.cjs) contain 20 deliberately flawed revisions and 10 acceptable ones. The 2.3 release flagged 10 of the flawed revisions. Version 2.3.1 flagged all 20. Both accepted the 10 valid examples. These examples were designed during development and measure specific rules. Performance on unseen writing remains unknown.

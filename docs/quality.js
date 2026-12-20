@@ -41,7 +41,7 @@ async function load(mode,notify,signal){
  });
  pipelineRef=model;active=mode;return model;
 }
-async function run(text,notify,signal,mode,style=''){
+async function run(text,notify,signal,mode,style='',twoPass=false){
  const local=mode==='ollama',high=local||mode==='quality';
  const selected=typeof runningModel==='undefined'?'':runningModel;
  notify(local?'Connecting to the laptop model…':'Preparing the browser model…');
@@ -62,7 +62,13 @@ async function run(text,notify,signal,mode,style=''){
   const raw=String(result[0]?.generated_text?.at(-1)?.content||'').trim();
   try{return JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1))}catch{return null}
  };
- const result=high?await Revision.aligned(text,bySentence,notify,signal,substantial):await Revision.model(text,generate,notify,signal);
+ const dual=local&&twoPass===true;
+ const primary=async lines=>{
+  if(signal.aborted)throw Error('Stopped');
+  return (await bridge('Ollama',lines.join(' '),signal,{style,lines,model:selected,passType:'anchored'})).lines;
+ };
+ const result=high?await Revision.aligned(text,dual?primary:bySentence,notify,signal,substantial,dual?bySentence:null):await Revision.model(text,generate,notify,signal);
+ result.twoPass=dual;
 
  result.engine=local?(selected||(typeof defaultLaptop!=='undefined'&&defaultLaptop)||'Local server'):high?'Qwen3-4B-Instruct-2507':'Qwen2.5-0.5B-Instruct';
  result.styleExample=Boolean(style);

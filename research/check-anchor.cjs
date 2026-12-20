@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+for(const n of ['engine','editor','quality','revision'])require('../docs/'+n);
+const original='The manager will review the figures after six weeks. The supplier charges $450 a month for equipment.';
+const edit='After six weeks, the manager will examine the figures.';
+const alt='For the equipment, the supplier charges $450 per month.';
+const run=dual=>Quality.run(original,()=>{},new AbortController().signal,'ollama','',dual);
+(async()=>{
+ let calls=[];
+ let primary=[edit,'The supplier charges $650 a month for equipment.'];
+ let secondary=['The figures were deleted.',alt];
+ global.bridge=async(service,text,signal,opt)=>{
+  assert.equal(service,'Ollama');
+  assert.equal(opt.lines.join(' '),original);
+  calls.push(opt.passType||'standard');
+  return {lines:opt.passType==='anchored'?primary:secondary};
+ };
+ let r=await run(true);
+ assert.deepEqual(calls,['anchored','standard']);
+ assert.equal(r.accepted,2);assert.equal(r.recovered,1);
+ assert.equal(r.value,edit+' '+alt);
+ assert(r.checks[1].reasons[0].includes('Number'));
+ calls=[];secondary[1]='For equipment, the supplier charges $450 per day.';
+ r=await run(true);
+ assert.equal(r.recovered,0);assert.equal(r.accepted,1);assert(r.value.includes('$450 a month'));
+ assert(r.value.startsWith(edit));
+ calls=[];primary=[edit,alt];
+ r=await run(true);assert.equal(r.recovered,0);assert.deepEqual(calls,['anchored']);
+ calls=[];r=await run();assert.equal(r.twoPass,false);assert.deepEqual(calls,['standard']);
+ console.log('Local two-pass editing verified. Protected accepted edits, amounts, units and the default single pass.');
+})().catch(e=>{console.error(e);process.exitCode=1});

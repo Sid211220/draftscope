@@ -230,10 +230,10 @@ async function model(text,generate,notify,signal,options={}){
  return {value,checks,log,mode:'model',skipped,accepted,localEdits,kept};
 }
 /* Keep a rejected proposal from discarding unrelated, well-formed sentence edits. */
-async function aligned(text,generate,notify,signal,substantial){
+async function aligned(text,generate,notify,signal,substantial,second=null){
  const abort=()=>{if(signal.aborted)throw Error('Stopped')};
  const lines=text.split('\n'),lock=protect(),checks=[],log=[];
- let accepted=0,kept=0,localEdits=0,skipped=0;
+ let accepted=0,kept=0,localEdits=0,skipped=0,recovered=0;
  for(const [i,line] of lines.entries()){
   abort();if(!line.trim())continue;
   const held=lock(line);
@@ -257,9 +257,9 @@ async function aligned(text,generate,notify,signal,substantial){
    abort();
    const valid=r=>Array.isArray(r)&&r.length===input.length&&r.every(x=>typeof x==='string');
    if(!valid(reply)){notify('Retrying sentence alignment · line '+(i+1));reply=await generate(input,true);abort()}
-   for(const [k,{part,src,j}] of batch.items.entries()){
-    let dst=valid(reply)?reply[k].trim():'';
-    const reasons=valid(reply)?review(src,dst):['Model returned a different sentence count or invalid structure'];
+   function assess(src,lines,k){
+    const dst=valid(lines)?lines[k].trim():'';
+    const reasons=valid(lines)?review(src,dst):['Model returned a different sentence count or invalid structure'];
     if(!reasons.length&&!substantial(src,dst))reasons.push('Too little wording changed');
     if(!reasons.length&&D.split(dst).length!==1)reasons.push('Unexpected sentence boundary');
     if(!reasons.length&&/\b(?:staff|owner|manager|driver|supplier|instructor|team|customer|customers)\b/i.test(src)){
@@ -267,14 +267,37 @@ async function aligned(text,generate,notify,signal,substantial){
      if(roles.some(role=>!dst.toLowerCase().includes(role.toLowerCase())))reasons.push('An identified participant was omitted');
     }
     const terms=x=>(x.toLowerCase().match(/\b(?:profit|proof|guarantee|guaranteed|definitely|always|exactly|all|none|every|first|second|third|fourth|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|am|pm)\b/g)||[]).sort().join('|');
-    if(terms(src)!==terms(dst)&&valid(reply))reasons.push('Change in quantity, time or strength of claim'+difference(terms(src),terms(dst)));
+    if(terms(src)!==terms(dst)&&valid(lines))reasons.push('Change in quantity, time or strength of claim'+difference(terms(src),terms(dst)));
+    if(/\b(?:the driver|the supplier|the manager|the team|the staff|the owner) [^,.;]{1,65}\band (?:returns|collects|ships|checks|supplies|issues|reviews)\b/i.test(src)&&/\b(?:by the|is|was|gets) [^,.;]{1,65}\band (?:returns|collects|ships|checks|supplies|issues|reviews)\b/i.test(dst))reasons.push('Check the subject of the second action');
+    if(/\b(?:compar(?:e|es|ed|ing)|versus|relative to|compared with)\b/i.test(src)!==/\b(?:compar(?:e|es|ed|ing)|versus|relative to|compared with)\b/i.test(dst))reasons.push('A comparison may have been lost or added');
+    if(/\b(?:for example|such as|including|for instance)\b/i.test(src)!==/\b(?:for example|such as|including|for instance)\b/i.test(dst))reasons.push('An example may have become the entire claim');
+    const standing=x=>/\b(?:has|have) (?:already |recently )?(?:offered|agreed|committed|promised|provided|approved|pledged|requested)\b/i.test(x);
+    if(standing(src)!==standing(dst))reasons.push('The timing of a commitment changed');
+    if(/\b(?:putting|put|returning|restore|restoring)\b.*\b(?:back|original|order|layout|position)\b/i.test(src)&&/\b(?:tidy|tidying|cleaning|clean)\b/i.test(dst))reasons.push('Restoring the original arrangement and cleaning are different tasks');
+    return {dst,reasons};
+   }
+   const first=batch.items.map(({src},k)=>assess(src,reply,k));
+   let alternative=null;
+   if(second&&first.some(t=>t.reasons.length)){
+    notify('Checking rejected edits · line '+(i+1));
+    alternative=await second(input);abort();
+   }
+   for(const [k,{part,src,j}] of batch.items.entries()){
+    let {dst,reasons}=first[k];
+    let notes=[],pass=1;
+    if(alternative&&reasons.length){
+     notes=['First proposal — '+reasons.join(' · ')];
+     ({dst,reasons}=assess(src,alternative,k));
+     pass=2;
+     if(!reasons.length)recovered++;
+    }
     let outcome='Neural edit';
     if(reasons.length){
      skipped++;dst=local(src).value;
      if(changed(src,dst)){outcome='Local edit';localEdits++}
      else{outcome='Unchanged';dst=src;kept++}
     }else accepted++;
-    sections[j]=dst;checks.push({line:i+1,part,outcome,reasons:reasons.length?reasons:['Passed sentence checks']});
+    sections[j]=dst;checks.push({line:i+1,part,outcome,pass,reasons:notes.concat(reasons.length?reasons:['Passed sentence checks'])});
     if(dst!==src)log.push({line:i+1,before:src,after:dst});
    }
   }
@@ -283,7 +306,7 @@ async function aligned(text,generate,notify,signal,substantial){
  abort();const value=lines.join('\n');
  checks.sort((a,b)=>a.line-b.line||(a.part||0)-(b.part||0));
  if(!D.intact(text,value))return {value:text,mode:'review',checks:[{line:1,outcome:'Unchanged',reasons:['Final check of numbers and citations failed']}],log:[]};
- return {value,checks,log,mode:'model',skipped,accepted,localEdits,kept,unit:'sentence'};
+ return {value,checks,log,mode:'model',skipped,accepted,localEdits,kept,recovered,unit:'sentence'};
 }
 
 g.Revision={local,review,model,changed,constraints,aligned};

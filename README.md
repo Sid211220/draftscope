@@ -16,6 +16,10 @@ The [bakery investigation](research/BAKERY.md) and [development readings](resear
 
 ## Laptop edition
 
+**Two-pass editing** is an optional experiment for the local Ollama editor. Run the updated Python server and choose the laptop model to see the checkbox. If you already have a job in progress, wait for it to finish before restarting the server. The static browser edition does not offer this option.
+
+The first pass marks details to retain, including figures, units and words such as “may”. If a sentence fails review, the model can try a different wording with the same context. The second pass keeps approved sentences intact. It uses more processing time and can still miss a change in meaning. Review who is responsible for each action and how certain each claim is.
+
 Open the local site on http://127.0.0.1:8074/ with the optional server. For a standard installation, install the official Ollama package, run ollama pull qwen3.5:9b and start the server from PowerShell with the following commands. The server expects Ollama on loopback port 11434. Set cloud access off in Ollama. Never expose this service to the network.
 
     $env:DRAFTSCOPE_MODEL = 'qwen3.5:9b'

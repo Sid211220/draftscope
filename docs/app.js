@@ -87,6 +87,8 @@ function sync(){
  $('empty').hidden=!!rev.value||showing;
  $('modehint').textContent=hints[$('mode').value];
  $('stylePanel').hidden=!['quality','neural','ollama'].includes($('mode').value);
+ $('secondPassSettings').hidden=$('mode').value!=='ollama'||$('secondPassSettings').dataset.supported!=='yes';
+ $('twoPass').disabled=busy;
  $('styleSample').disabled=$('forgetStyle').disabled=busy;
  $('styleCount').textContent=$('styleSample').value.length+' / 650';
  $('origin').hidden=!$('origin').textContent;
@@ -209,7 +211,7 @@ async function exportStudy(){
   if(tested&&report.textSHA256[0]===BoardMemory.original&&(tested!=='Final board memo'||report.textSHA256[1]===BoardMemory.revised)){
     report.historicalTrial={observed:'2026-12-18',version:tested,readings:trialHistory.filter(x=>x[0]==='Original report'||x[0]===tested),columns:['Version','ZeroGPT','Pangram 4.1'],Turnitin:null};
   }
-  if(auditPlan?.source===a&&snapshot===b){report.editReview={engine:auditPlan.engine,styleExample:auditPlan.styleExample,mode:auditPlan.mode,fallbackBoard:auditPlan.fallbackBoard,checks:auditPlan.checks||[],changed:Revision.changed(a,b),accepted:auditPlan.accepted,localEdits:auditPlan.localEdits,unchanged:auditPlan.kept};}
+  if(auditPlan?.source===a&&snapshot===b){report.editReview={engine:auditPlan.engine,styleExample:auditPlan.styleExample,mode:auditPlan.mode,twoPass:Boolean(auditPlan.twoPass),secondPassAccepted:auditPlan.recovered||0,fallbackBoard:auditPlan.fallbackBoard,checks:auditPlan.checks||[],changed:Revision.changed(a,b),accepted:auditPlan.accepted,localEdits:auditPlan.localEdits,unchanged:auditPlan.kept};}
   if(method==='Northline replay'&&snapshot===b){const res=Board.apply(a);if(res.value===b)report.rewrite={kind:res.mode,checks:res.math?.checks};}
   const summary=['DRAFTSCOPE    /    FACULTY STUDY',report.time,'','Original source (declared) — '+report.origin,'Editor — '+report.editor+(report.manualEdits?' + manual edits':''),'Word counts — '+D.count(a)+' original, '+D.count(b)+' revision','Selected numbers and citations — '+(report.numericAndCitationCheck?'matched':'review required'),'','LOCAL STYLE INDICES     Original / Revision',...report.local.map(m=>m.name+'     '+(m.original.index??'Unscored')+' / '+(m.revision.index??'Unscored')),'','INDEPENDENT READINGS     Original / Revision (manually entered, percent where numeric)',...report.independent.map(([s,x,y])=>s+'     '+(x??'Untested')+' / '+(y??'Untested')+'     '+scoreLabel(Pairs.change(x,y,s==='Turnitin'))),'',report.notes,'','The three experimental classifiers use HC3 English Q&A. An index of 0–100 measures style resemblance. It cannot establish authorship or misconduct. Independent readings were entered by the user. An asterisk is a suppressed score. No external result is independently verified.','Draftscope 2.3 · https://huggingface.co/datasets/Hello-SimpleAI/HC3'].join('\n');
   const recorded=report.historicalTrial?'\n\nRecorded separately on 18 December 2026 · Original / Revision\nZeroGPT    100% / '+report.historicalTrial.readings[1][1]+'\nPangram 4.1    100% / '+report.historicalTrial.readings[1][2]+'\nTurnitin    Untested / Untested\nThese historical readings apply only to these texts.':'';

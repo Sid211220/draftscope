@@ -1,6 +1,7 @@
 """Optional single-user loopback service for Draftscope. No text or keys on disk."""
 import json, os, math, threading
 from paragraphs import aligned
+from anchor_edit import aligned as anchored
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from urllib.request import build_opener, Request, HTTPRedirectHandler, ProxyHandler
@@ -99,7 +100,7 @@ class App(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path=='/api/status' and self.headers.get('Host')==HOST:
             name=os.environ.get('DRAFTSCOPE_MODEL','')
-            return self.reply({'services':providers(),'model':bool(name),**({'modelName':('Qwen3.5 9B' if name=='draftscope-qwen35:9b' else name),'installed':available()} if name else {})})
+            return self.reply({'services':providers(),'model':bool(name),'twoPass':bool(name),**({'modelName':('Qwen3.5 9B' if name=='draftscope-qwen35:9b' else name),'installed':available()} if name else {})})
         super().do_GET()
     def do_POST(self):
         if (self.path!='/api/run' or self.headers.get('Host')!=HOST or self.headers.get('Origin')!=ORIGIN
@@ -126,7 +127,9 @@ class App(SimpleHTTPRequestHandler):
                     port=int(os.environ.get('DRAFTSCOPE_PORT','11434'))
                     if 'cloud' in name.lower() or '://' in name or port not in (11434,11439):raise ValueError()
                     chat=lambda obj:post(f'http://127.0.0.1:{port}/api/chat',obj,{})
-                    return self.reply({'lines':aligned(chat,name,data['lines'],data.get('style',''))})
+                    editor={'standard':aligned,'anchored':anchored}.get(data.get('passType','standard'))
+                    if editor is None:raise ValueError()
+                    return self.reply({'lines':editor(chat,name,data['lines'],data.get('style',''))})
                 return self.reply({'text':local_edit(t,data.get('style',''),data.get('retry',''),data.get('constraints',''))})
             if p not in providers():return self.reply({'error':'Service is not configured.'},400)
             return self.reply(detect(p,t))

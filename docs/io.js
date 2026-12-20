@@ -63,7 +63,8 @@ function download(data,name){
  const url=URL.createObjectURL(data),a=document.createElement('a');a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function neural(text,notify,signal,mode='quality'){
- return Quality.run(text,notify,signal,mode,document.getElementById('styleSample')?.value.trim()||'');
+ const dual=mode==='ollama'&&document.getElementById('secondPassSettings')?.dataset.supported==='yes'&&document.getElementById('twoPass')?.checked;
+ return Quality.run(text,notify,signal,mode,document.getElementById('styleSample')?.value.trim()||'',dual);
 }
 g.files={read,docx,download,neural};
 })(globalThis);
