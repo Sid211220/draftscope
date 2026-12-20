@@ -1,5 +1,11 @@
 # Interpreting Draftscope results
 
+## Financial relationships and local wording
+
+On 30 additional development controls, the earlier review rules caught 2 of 18 deliberately flawed changes. The new rules caught 18 of 18. Both accepted all 12 valid edits. The controls include payments, offsets, forecasts and responsibility. They helped refine the rules, so they cannot establish the error rate on unseen reports. Complex sentences and unfamiliar wording still need review.
+
+Using the same stored model proposals across four fictional cases, the revised editor changed 28 of 55 sentences, including 21 model edits and 7 local edits. The previous total was 25. The bakery count rose from 12 to 13 of 17. All three additional edits came from local rules. This comparison involved no new model training or detector readings. The ongoing 100-report evaluation uses its original frozen editor. Its scores do not measure this update.
+
 ## Experimental two-pass laptop editor
 
 We compared saved Qwen3.5 9B proposals on four fictional reports. The earlier editor changed 22 of 55 sentences. Asking the model to preserve a list of key details changed 20. Using that approach first and allowing one standard fallback for rejected edits changed 25, including 21 model edits and four local edits. On the bakery case, the total rose from 10 to 12 of 17 sentences. The model weights stayed the same.

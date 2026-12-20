@@ -38,10 +38,51 @@ const causal=x=>/\b(?:caus(?:e[sd]?|ing)|due to|because|results? (?:in|from)|res
 const statistic=x=>(x.toLowerCase().match(/\b(?:averag(?:e[sd]?|ing)|medians?|maximum|minimum|peak|typical(?:ly)?|approximately|estimated|preliminary|projected|predicted|observed|range|ranges)\b/g)||[]).map(w=>w.replace(/^averag(?:e[sd]?|ing)$/,'average').replace(/^(median|range)s$/,'$1')).sort().join('|');
 const direction=x=>(x.toLowerCase().match(/\b(?:increas(?:e[sd]?|ing)|ris(?:e[sn]?|ing)|rose|grow(?:s|n|ing|th)?|grew|gain(?:s|ed|ing)?|decreas(?:e[sd]?|ing)|declin(?:e[sd]?|ing)|fell|fall(?:s|en|ing)?|drop(?:s|ped|ping)?|reduc(?:e[sd]?|ing|tions?))\b/g)||[]).map(t=>/^(increas|ris|rose|gr[eo]w|gain)/.test(t)?'up':'down');
 const critical=x=>(x.toLowerCase().match(/\b(?:algorithms?|models?|simulations?|forecasts?|projections?|estimates?|surveys?|interviews?|according to|correlat(?:ion|es?|ed)|associat(?:ion|ed)|budgeted|assum(?:es?|ed|ption|ptions))\b/g)||[]).sort().join('|');
+// A quantity can survive a rewrite while its financial role changes.
+// Compare the two sides of a single identified relation, normalizing passive voice.
+function transaction(s){
+ const text=s.toLowerCase();
+ const matches=[...text.matchAll(/\b(offsets?|pays?|paid|charges?|charged|reimburses?|reimbursed|triggers?|triggered)\b/g)];
+ const verbs=matches.filter(m=>{
+  if(!/^charges?$/.test(m[0]))return true;
+  // Exclude nominal charges such as "the charge is offset by a rebate".
+  const before=text.slice(0,m.index),after=text.slice(m.index+m[0].length);
+  return !/\b(?:the|a|an|any|storage|service|delivery|rental|monthly|extra|fixed|annual|bank|late|lower|higher)\s+$/.test(before)
+   && !/^\s*(?:[.,;:]|$|(?:is|are|was|were|will|may|would|might|could|can|for|on|of|offsets?)\b)/.test(after);
+ });
+ if(verbs.length!==1)return null;
+ const match=verbs[0],verb=match[0],start=match.index;
+ const left=text.slice(0,start),right=text.slice(start+verb.length);
+ const kind=/^pa/.test(verb)?'pay':verb.replace(/(?:ed|s)$/,'').replace(/^charg$/,'charge').replace(/^reimburs$/,'reimburse');
+ const passive=/^\s+by\b/.test(right)&&/\b(?:is|are|was|were|be|been|being)(?:\s+\w+ly)?\s*$/.test(left);
+ const tokens=s=>new Set((s.match(/[\p{L}\d]+/gu)||[]).filter(w=>w.length>2&&!/^(the|and|that|for|off|with|was|were|are|been|being|this|from|our|can|could|will|would|shall|should|must|may|might|has|have|had)$/.test(w)));
+ const sides=[tokens(left),tokens(right)];
+ if(passive)sides.reverse();
+ return {kind,sides};
+}
+function relationChecks(a,b){
+ const reasons=[];
+ const tests=[
+  [/\b(?:calculated|predicted|forecast|anticipated) to\b/i,'Check whether a forecast became a fact'],
+  [/\b(?:allows?|allowed|enables?|enabled|permits?|permitted)\b[^,.;]{1,70}\bto\b|\b(?:able|possible) to\b/i,'Check whether an ability became an action'],
+  [/\b(?:needs?|needed|requires?|required|has|have|had) to\b/i,'Check whether a requirement became an action'],
+  [/\b(?:[Ww]e|[Oo]ur|us|[Oo]urs)\b/,'Check who is responsible for the action'],
+  [/\b(?:extra|additional|incremental)\b/i,'Check whether an additional amount became the total']
+ ];
+ for(const [re,message] of tests)if(re.test(a)!==re.test(b))reasons.push(message);
+ const x=transaction(a),y=transaction(b);
+ if(x&&y&&x.kind===y.kind){
+  const [actor,item]=x.sides,[newActor,newItem]=y.sides;
+  const moved=(from,to,stay)=>[...from].some(w=>to.has(w)&&!stay.has(w));
+  if(moved(actor,newItem,newActor)&&moved(item,newActor,newItem))
+   reasons.push(x.kind==='offset'?'Check which item offsets the other':x.kind==='trigger'?'Check what triggers the change':'Check who pays or charges whom');
+ }
+ return reasons;
+}
 function review(src,value){
  if(!value?.trim())return ['Empty model output'];
  if(E.norm(src)===E.norm(value))return ['Model repeated the input'];
- const reasons=[];
+ const reasons=relationChecks(src,value);
  if(written(src)!==written(value))reasons.push('Written number or proportion changed'+difference(written(src),written(value)));
  if(bound(src)!==bound(value))reasons.push('Unit tied to a quantity changed'+difference(bound(src),bound(value)));
  if(scope(src)!==scope(value))reasons.push('Scope or timing changed'+difference(scope(src),scope(value)));
@@ -142,6 +183,18 @@ function sentence(src,mode){
  let s=base;
  for(const [rx,rep] of substitutions)s=s.replace(rx,rep);
  if(!light){
+  // Preserve the billing interval next to its amount. Moving it alone fails the unit check.
+  s=s.replace(/^((?:The|Our|This) [a-z][a-z -]{1,34}) (spends|pays) ([$₹£€][\d,.]+ (?:a|per|each) (?:day|week|month|year)) (on|for) ([a-z][a-z -]{1,40})\.$/,
+    (all,sub,v,amount,prep,what)=>{
+     if(/\b(?:[a-z]+ly|now|also|always|often|sometimes|never|rarely|still|longer|not|alone|then|instead|usually|just|that|which|who|if|when|after|before|since|while|only)\b/.test(sub))return all;
+     if(/^(?:electricity|rent|fuel|insurance|heating|cooling|maintenance|storage|water|shipping|transport|parking)$/.test(what))
+      return cap(what)+' costs '+down(sub)+' '+amount+'.';
+     return /\b(?:if|when|after|before|since|until|not|only|to|under|above|per|each|during|or|except|plus|in|at|on|for|by|from|with|without)\b/.test(what)?all:cap(prep)+' '+what+', '+down(sub)+' '+v+' '+amount+'.';
+    });
+  s=s.replace(/^((?:A|An|The|Our|This) [a-z][a-z -]{1,34}) (would|will|could|may) cost ([$₹£€][\d,.]+ (?:a|per|each) (?:day|week|month|year)) in ((?:wages|utilities|rent|materials|supplies|labour|labor|repairs|fees|insurance|maintenance)(?: and (?:wages|utilities|rent|materials|supplies|labour|labor|repairs|fees|insurance|maintenance))?)\.$/,
+    (_,sub,modal,amount,items)=>cap(items)+' for '+down(sub)+' '+modal+' cost '+amount+'.');
+  s=s.replace(/^((?:Buying|Purchasing|Installing|Replacing|Renting|Leasing|Upgrading) (?:the|a|an) [a-z][a-z -]{1,34} (?:would|will|could|may) (?:cost|require) [$₹£€][\d,.]+) at the outset\.$/,
+    (all,clause)=>/\b(?:and|or|before|after|not|except|only|when|until|from|since|while|to|for|by)\b/.test(clause)?all:'At the outset, '+clause[0].toLowerCase()+clause.slice(1)+'.');
   // Move a date only on a simple completed transaction with a single time frame.
   s=s.replace(/^((?:The|Our) [a-z][a-z -]{1,36} (?:received|issued|processed|logged|sold|shipped|recorded|completed|approved|declined|rejected|ordered|reported|spent|paid) (?:[$£€₹]?\d[\d,.]*|[a-z]+)(?: [a-z-]+){0,7}) ((?:in (?:January|February|March|April|May|June|July|August|September|October|November|December)|last (?:week|month|quarter|year)))([.])$/,
     (all,clause,time)=>/\b(?:and|or|only|until|before|after|during|not|when|if|for|from|since|because|while|that|to|by)\b/.test(clause)?all:cap(time)+', '+down(clause)+'.');
@@ -162,7 +215,7 @@ function sentence(src,mode){
     (all,link,p,x,q,y)=>/\b(?:not|never|only|no|cannot|except|otherwise|but|unless|if|before|after|when)\b/.test(y)||link==='While'||link==='Because'?all:cap(q)+y+' '+link.toLowerCase()+' '+p+x+'.');
  }
  s=cap(s);
- const safe=x=>D.intact(src,x)&&[measures,qualifiers,bound,written,scope,critical,statistic].every(key=>key(src)===key(x))&&changed(src,x);
+ const safe=x=>!relationChecks(src,x).length&&D.intact(src,x)&&[measures,qualifiers,bound,written,scope,critical,statistic].every(key=>key(src)===key(x))&&changed(src,x);
  return safe(s)?s:safe(base)?base:src;
 }
 function local(text,mode='decision'){
