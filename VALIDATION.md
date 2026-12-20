@@ -1,5 +1,11 @@
 # Interpreting Draftscope results
 
+## Editing around quotations and citations
+
+Eight synthetic paragraphs placed the same two editable sentences around eight different quotations and citations. With a simulated model returning the input, the previous editor changed zero of the 16 surrounding sentences. The updated local fallback changed all 16. Both editors kept all eight protected passages intact. A second simulated callback checked which sentences reached generation. It received only the surrounding prose. Run `node research/check-inline.cjs` to check the current behavior.
+
+On four preexisting development reports, replaying saved proposals still produced 30 wording changes in 55 eligible sentences, including 15 of 17 on the bakery example. These checks measure editing behavior on known examples. They provide no fresh estimate of model performance, detector results or accuracy of meaning. The third study continues to use its original frozen editor.
+
 ## Second full study and later development work
 
 All four local scorers evaluated one first revision for each of 100 distinct fictional reports. None recorded a reduction of 90% or more. Median relative reductions were 20.87% for Local Baseline, 28.17% for Local Neural, 18.47% for Local Revision-aware and 0.05% for TMR. The scores have different scales. No score here estimates Turnitin.

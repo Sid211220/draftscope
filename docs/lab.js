@@ -24,17 +24,17 @@ function compareInfo(){
  if(current&&plan.moved)msg+=' The note moves six figures and changes the point of view. Check who supplied the forecast, what fixed costs cover and whether any conditions were lost.';
  if(current&&plan.mode==='discussion')msg+=' All original text remains intact. Questions for discussion are an editorial addition.';
  if(current&&plan.mode==='no-fit')msg+=' Cost check needs six consecutive sentences in one paragraph covering the outside price, internal variable cost, extra annual fixed cost, annual volume, annual saving and break-even volume. Use Decision memo for other structures.';
- if(plan&&plan.source===a&&snapshot===b&&plan.seen!=null)msg+=' Changed '+plan.changed+' of '+plan.seen+' eligible sentences. Protected or skipped '+plan.locked+' lines.';
+ if(plan&&plan.source===a&&snapshot===b&&plan.seen!=null)msg+=' Changed '+plan.changed+' of '+plan.seen+' eligible sentences. Protected or skipped '+plan.locked+' passages.';
  let summary='';
  if(current){
   const label=(n,t)=>n+' '+t+(n===1?'':'s');
-  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit')+(plan.twoPass?' ('+plan.recovered+' from pass 2)':''),label(plan.localEdits,'local edit'),label(plan.kept,plan.unit==='sentence'?'unchanged sentence':'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected line')].join(' · ');
+  if(plan.mode==='model')summary=[label(plan.accepted,'neural edit')+(plan.twoPass?' ('+plan.recovered+' from pass 2)':''),label(plan.localEdits,'local edit'),label(plan.kept,plan.unit==='sentence'?'unchanged sentence':'unchanged passage'),label(plan.checks.filter(r=>r.outcome==='Protected').length,'protected passage')].join(' · ');
   else if(plan.mode==='discussion')summary='Questions appended. Original wording preserved.';
   else if(plan.mode==='no-fit')summary='No cost comparison matched. Use Decision memo for ordinary prose.';
   else if(plan.mode==='no-questions')summary='Questions skipped. At least 150 words and no existing discussion section are required.';
   else if(plan.mode==='mismatch')summary='Unchanged. The example calculations do not reconcile.';
   else if(plan.mode==='review')summary='Unchanged. A final consistency check failed.';
-  else if(plan.seen!=null)summary=plan.changed+' of '+plan.seen+' eligible sentences changed · '+plan.locked+' protected lines';
+  else if(plan.seen!=null)summary=plan.changed+' of '+plan.seen+' eligible sentences changed · '+plan.locked+' protected passages';
   if(plan.fallbackBoard)summary='Northline only works on its example. Used Decision memo. '+summary;
   if(info.same)summary='No wording change. '+summary;
   status.hidden=!summary;status.classList.toggle('warn',info.same);status.textContent=summary;

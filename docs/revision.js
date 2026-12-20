@@ -62,7 +62,16 @@ function transaction(s){
 }
 function relationChecks(a,b){
  const reasons=[];
+ if(/,\s*(?:and|but|or|yet)\s+that\b/i.test(a)&&/[.!?]\s+(?:(?:But|Or|Yet) )?That\b/i.test(b))
+  reasons.push('Check whether both claims are still attributed to the speaker');
  const tests=[
+  [/\b(?:immediate(?:ly)?|urgent(?:ly)?|without delay|right away)\b/i,'Check whether the urgency changed'],
+  [/\b(?:negative|minus)\b/i,'Check whether the amount is negative'],
+  [/\b(?:positive|plus)\b/i,'Check whether the amount is positive'],
+  [/\b(?:discount(?:ed|s)?|reduced (?:rate|price)|below (?:the )?(?:regular|list|standard) (?:rate|price))\b/i,'Check whether the quoted price includes a discount'],
+  [/\b(?:refundable|reimbursable)\b/i,'Check the right to a refund'],
+  [/\b(?:non[- ]?refundable|non[- ]?reimbursable)\b/i,'Check whether the payment can be returned'],
+  [/\b(?:upfront|up-front|in advance|at the outset)\b/i,'Check when the amount is due'],
   [/\b(?:suggest(?:s|ed|ing)?|tentative(?:ly)?|seem(?:s|ed)?)\b/i,'Check whether a tentative finding became a conclusion'],
   [/\b(?:rel(?:y|ies|ied|ying)|depend(?:s|ed|ing)?)\s+(?:(?:heavily|primarily|largely|strongly|mainly|directly|entirely|solely|in part)\s+)?on\b/i,'Check a dependency or reliance on evidence'],
   [/\b(?:recommend(?:s|ed|ing|ations?)?|propos(?:e[sd]?|al[s]?|ing))\b/i,'Check whether a proposal became a decision'],
@@ -131,15 +140,56 @@ function review(src,value){
  if(/[.!?]$/.test(src)&&!/[.!?”"]$/.test(value))reasons.push('Incomplete ending');
  return reasons;
 }
+// Keep a quotation, its attribution and its citation in the same untouched sentence.
+// Structural content and uncertain boundaries stay protected as complete lines.
+const wholeLine='Heading, list, quote, citation or link';
+const inlineReason='Sentence containing a quotation or citation';
+function sentenceParts(line,reason){
+ if(!reason)return line.split(/(?<=[.!?])(\s+)(?=[A-Z0-9])/);
+ if(reason!==wholeLine||/^\s*(?:[-*#•|>]|Table\s+\d|Figure\s+\d|\d+[.)]\s)|[\t|\x60]|https?:|www\.|\.{3}|…/i.test(line))return null;
+ const stack=[],parts=[];
+ let start=0;
+ for(let j=0;j<line.length;j++){
+  const ch=line[j],close=stack.at(-1);
+  if(ch===close){stack.pop();continue}
+  if(close==='"'||close==='”')continue;
+  if(ch==='"'||ch==='“'||ch==='['||ch==='('){
+   stack.push(ch==='['?']':ch==='('?')':ch==='“'?'”':'"');continue;
+  }
+  if('])”'.includes(ch))return null;
+  if(stack.length||!/\s/.test(ch))continue;
+  let k=j+1;while(k<line.length&&/\s/.test(line[k]))k++;
+  const end=line.slice(Math.max(start,j-16),j);
+  if(/[.!?]["”]?$/.test(end)&&/[A-Z0-9“"]/.test(line[k]||'')&&!/\b(?:[A-Z]|Mr|Mrs|Dr|Ms|Jr|Sr|Prof|Fig|Eq|Inc|Co|Ltd|No|vs|et al)\.$/.test(end)){
+   parts.push(line.slice(start,j),line.slice(j,k));start=k;
+  }
+  j=k-1;
+ }
+ if(stack.length||!parts.length)return null;
+ parts.push(line.slice(start));
+ // Require an explicitly protected sentence. Never infer that markup can be removed.
+ return parts.some((s,i)=>!(i%2)&&E.protect(s))?parts:null;
+}
+function protectedPart(s){return E.protect(s)||/[“”"[\]]/.test(s)}
 function protect(){
- let table=false,ref=false;
+ let table=false,ref=false,quote='',bracket=0;
  return line=>{
+  const continuing=Boolean(quote||bracket);
+  for(const q of line.match(/[“”"\[\]]/g)||[]){
+   if(q==='['||q===']'){
+    if(!quote)bracket=Math.max(0,bracket+(q==='['?1:-1));
+    continue;
+   }
+   if(q===quote)quote='';
+   else if(!quote&&q!=='”')quote=q==='“'?'”':q;
+  }
   if(E.ref(line))ref=true;
   if(ref)return 'Reference section';
   if(/^\s*Table\s+\d+/i.test(line))table=true;
   if(/^\s*(?:\d+\.\s+[A-Z]|#{1,6}\s)/.test(line))table=false;
   if(table||/[\t|]/.test(line))return 'Table or tabbed row';
-  if(E.protect(line)||/www\.|\x60/.test(line))return 'Heading, list, quote, citation or link';
+  if(continuing||quote||bracket)return 'Multi-line or unclosed quotation or citation';
+  if(E.protect(line)||/www\.|\x60/.test(line))return wholeLine;
   if(D.count(line)<4)return 'Short line or heading';
   return '';
  };
@@ -238,10 +288,13 @@ function local(text,mode='decision'){
  const lock=protect(),log=[],checks=[];let changedCount=0,seen=0,locked=0;
  let out=text.split('\n').map((p,i)=>{
    if(!p.trim())return p;
-   const reason=lock(p);
-   if(reason){locked++;checks.push({line:i+1,outcome:'Protected',reasons:[reason]});return p}
+   const reason=lock(p),parts=sentenceParts(p,reason);
+   if(!parts){locked++;checks.push({line:i+1,outcome:'Protected',reasons:[reason]});return p}
    let touched=0,eligible=0;
-   const v=p.split(/(?<=[.!?])(\s+)(?=[A-Z0-9])/).map((src,j)=>{
+   const v=parts.map((src,j)=>{
+     if(j%2===0&&protectedPart(src)){
+      locked++;checks.push({line:i+1,part:1+j/2,outcome:'Protected',reasons:[inlineReason]});return src;
+     }
      if(j%2||D.count(src)<4||!/[.!?]$/.test(src))return src;
      seen++;eligible++;const dst=sentence(src,mode);
      if(src!==dst){touched++;changedCount++;log.push({line:i+1,before:src,after:dst})}return dst;
@@ -305,13 +358,14 @@ async function aligned(text,generate,notify,signal,substantial,second=null){
  let accepted=0,kept=0,localEdits=0,skipped=0,recovered=0;
  for(const [i,line] of lines.entries()){
   abort();if(!line.trim())continue;
-  const held=lock(line);
-  if(held){checks.push({line:i+1,outcome:'Protected',reasons:[held]});continue}
-  const sections=line.split(/(?<=[.!?])(\s+)(?=[A-Z0-9])/),batches=[];
+  const held=lock(line),sections=sentenceParts(line,held);
+  if(!sections){checks.push({line:i+1,outcome:'Protected',reasons:[held]});continue}
+  const batches=[];
   let part=0;
   for(const [j,src] of sections.entries()){
    if(j%2||!src.trim())continue;
    const item={part:++part,src,j},n=D.count(src);
+   if(protectedPart(src)){checks.push({line:i+1,part,outcome:'Protected',reasons:[inlineReason]});continue}
    if(n<4||n>250||src.length>3700||!/[.!?]$/.test(src)){
     checks.push({line:i+1,part,outcome:'Protected',reasons:[n>250||src.length>3700?'Over sentence limit':'Short or incomplete sentence']});continue;
    }
