@@ -63,6 +63,10 @@ function transaction(s){
 function relationChecks(a,b){
  const reasons=[];
  const tests=[
+  [/\b(?:suggest(?:s|ed|ing)?|tentative(?:ly)?|seem(?:s|ed)?)\b/i,'Check whether a tentative finding became a conclusion'],
+  [/\b(?:rel(?:y|ies|ied|ying)|depend(?:s|ed|ing)?)\s+(?:(?:heavily|primarily|largely|strongly|mainly|directly|entirely|solely|in part)\s+)?on\b/i,'Check a dependency or reliance on evidence'],
+  [/\b(?:recommend(?:s|ed|ing|ations?)?|propos(?:e[sd]?|al[s]?|ing))\b/i,'Check whether a proposal became a decision'],
+  [/\b(?:crucial|critical|imperative|essential|important) to (?:note|consider|recognize|acknowledge)\b/i,'Check whether the emphasis of a qualification changed'],
   [/\b(?:calculated|predicted|forecast|anticipated) to\b/i,'Check whether a forecast became a fact'],
   [/\b(?:allows?|allowed|enables?|enabled|permits?|permitted)\b[^,.;]{1,70}\bto\b|\b(?:able|possible) to\b/i,'Check whether an ability became an action'],
   [/\b(?:needs?|needed|requires?|required|has|have|had) to\b/i,'Check whether a requirement became an action'],
@@ -141,6 +145,14 @@ function protect(){
  };
 }
 const substitutions=[
+ [/\b(will|should|can|could|would|may|must|might) (?:carry out|conduct|undertake) (?:a review|an assessment|an evaluation|an analysis) of\b/g,(m,modal)=>modal+' '+(m.includes('review')?'review':m.includes('assessment')?'assess':m.includes('evaluation')?'evaluate':'analyse')],
+ [/\bdue to the fact that\b/g,'because'],
+ [/\b(?:in order|so as) to\b/g,'to'],
+ [/\b(?:on account of|as a consequence of) the fact that\b/g,'because'],
+ [/\b(?:has|have) reached the conclusion that\b/g,m=>m.split(' ')[0]+' concluded that'],
+ [/\bfor the duration of\b/g,'throughout'],
+ [/\bAt this point in time\b/g,'Currently'],
+ [/\bat this point in time\b/g,'currently'],
  [/\bis considering whether to\b/g,'is weighing whether to'],
  [/\bare considering whether to\b/g,'are weighing whether to'],
  [/\bhas been growing steadily\b/g,'has grown steadily'],
@@ -183,6 +195,12 @@ function sentence(src,mode){
  let s=base;
  for(const [rx,rep] of substitutions)s=s.replace(rx,rep);
  if(!light){
+  // A separator within a price belongs to the price. Never detach a shared condition or timing phrase.
+  s=s.replace(/^((?:The|A|An|Our|This) (?:[a-z-]+ ){0,3}(?:oven|machine|system|unit|vehicle|press|equipment|printer|freezer|building|facility|option|proposal|project|plan|model|installation)) (would|could|will) cost ([$£€₹](?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?) and \2 (need|require|add|take|allow|increase|reduce) ([a-z][a-z -]{2,68})\.$/,
+    (all,sub,modal,amount,verb,item)=>/\b(?:if|as|and|or|until|after|before|during|because|unless|when|whenever|only|while|once|except|provided|subject|under|since|but|in|on|at|from|by|with|without|throughout|each|every|per|next|last|this|initially|annually|later|monthly|weekly|daily|whether|depending)\b/.test(item+' '+sub)?all:sub+' '+modal+' cost '+amount+'. It '+modal+' '+verb+' '+item+'.');
+  // Move only simple conditions for an explicitly contingent extension or change.
+  s=s.replace(/^If (sales|costs|orders|prices|expenses|bookings|deliveries) (increase|rise|fall|decline|grow|drop), ((?:the [a-z-]+|we|they) (?:could|would|may|might|will) (?:extend|reduce|expand|cancel|continue|pause|end|increase|review|repeat) the [a-z][a-z -]{1,68})\.$/,
+    (all,noun,verb,clause)=>/\b(?:if|also|before|after|or|and|until|when|unless|not|except|only|while|because|that|which|subject|but)\b/.test(clause)?all:cap(clause)+' if '+noun+' '+verb+'.');
   // Preserve the billing interval next to its amount. Moving it alone fails the unit check.
   s=s.replace(/^((?:The|Our|This) [a-z][a-z -]{1,34}) (spends|pays) ([$₹£€][\d,.]+ (?:a|per|each) (?:day|week|month|year)) (on|for) ([a-z][a-z -]{1,40})\.$/,
     (all,sub,v,amount,prep,what)=>{
@@ -205,8 +223,6 @@ function sentence(src,mode){
     (all,actor,verb,quantity,time,reason)=>/\b(?:if|unless|not|only|when|and|but|or|until|since)\b/.test(actor)?all:cap(time)+', '+down(actor)+' '+verb+' '+quantity+' '+reason+'.');
   s=s.replace(/^(.{2,68}?) (expects?|expected) (demand|sales|revenue|orders|costs|expenses|prices|production|output)( for [a-z ]{1,48})? to (rise|increase|grow|fall|drop|decline)( (?:in|by|during|over|next|this|after) .{1,65})?\.$/,
     (_,who,verb,thing,detail,direction,when)=>who+' '+verb+' '+({rise:'a rise',increase:'an increase',grow:'growth',fall:'a fall',drop:'a drop',decline:'a decline'}[direction])+' in '+thing+(detail||'')+(when||'')+'.');
-  s=s.replace(/^((?:The |A |An |Our |This )[a-z][a-z -]{1,32}) (would|could|will) (cost|require|need) ([^,!?]+?) and \2 (need|require|add|cost|take|allow|increase|reduce) (.+)\.$/,
-     (all,sub,verb,v,x,y,z)=>/s$/.test(sub)?all:sub+' '+verb+' '+v+' '+x+'. It '+verb+' '+y+' '+z+'.');
   s=s.replace(/^((?:The |Our |This )[a-z][a-z -]{1,42}) (spends|pays) ([$₹£€][\d,.]+) (?:a|per|each) (day|week|month|year) (on|for) ([a-z][a-z -]{1,35})\.$/,
     (_,sub,v,amount,period,prep,on)=>'Each '+period+', '+down(sub)+' '+v+' '+amount+' '+prep+' '+on+'.');
   s=s.replace(/^((?:The |Our |This |We |They |Management |Staff |It )[a-z][^,?!]{8,140}?) ((?:after|before) (?:six|two|three|four|five|eight|ten|\d+) (?:weeks|months|years|days)|on (?:Saturdays|Sundays|weekdays|weekends)|during the (?:summer|winter|holiday season)|at (?:closing time|weekends|busy times|the end of the week|the end of the month))\.$/,

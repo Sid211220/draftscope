@@ -1,10 +1,18 @@
 # Interpreting Draftscope results
 
+## Second full study and later development work
+
+All four local scorers evaluated one first revision for each of 100 distinct fictional reports. None recorded a reduction of 90% or more. Median relative reductions were 20.87% for Local Baseline, 28.17% for Local Neural, 18.47% for Local Revision-aware and 0.05% for TMR. The scores have different scales. No score here estimates Turnitin.
+
+The same Qwen3.5 9B model generated and edited the reports. Automated figure and citation checks passed on all 100 pairs. Reading the first four pairs revealed two meaning errors, including a reversed financial relationship and an omitted incremental staffing requirement. These four reviews cannot establish the failure rate for the full set. The study retained both failures.
+
+Subsequent development compared four editing prompt combinations on four separate fictional examples. The original two-pass prompts with updated review and local rules changed 30 of 55 sentences, including 21 model edits and 9 local edits. The other combinations changed 29, 26 and 26. The bakery count reached 15 of 17. This comparison measured wording changes only. The new release requires its own evaluation on unseen reports.
+
 ## Financial relationships and local wording
 
 On 30 additional development controls, the earlier review rules caught 2 of 18 deliberately flawed changes. The new rules caught 18 of 18. Both accepted all 12 valid edits. The controls include payments, offsets, forecasts and responsibility. They helped refine the rules, so they cannot establish the error rate on unseen reports. Complex sentences and unfamiliar wording still need review.
 
-Using the same stored model proposals across four fictional cases, the revised editor changed 28 of 55 sentences, including 21 model edits and 7 local edits. The previous total was 25. The bakery count rose from 12 to 13 of 17. All three additional edits came from local rules. This comparison involved no new model training or detector readings. The ongoing 100-report evaluation uses its original frozen editor. Its scores do not measure this update.
+Using the same stored model proposals across four fictional cases, this editor changed 28 of 55 sentences, including 21 model edits and 7 local edits. The previous total was 25. The bakery count rose from 12 to 13 of 17. All three additional edits came from local rules. This comparison involved no new model training or detector readings. The second 100-report evaluation used its original frozen editor. Its scores do not measure this update.
 
 ## Experimental two-pass laptop editor
 

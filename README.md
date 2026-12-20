@@ -6,6 +6,10 @@ Open [Draftscope](https://sid211220.github.io/draftscope/) or the standalone HTM
 
 Open http://127.0.0.1:8074/. No account or API key is required for local scores. The default browser model uses Qwen3-4B-Instruct-2507, WebGPU and Transformers.js. Its first download from Hugging Face is roughly 2.9 to 4 GB. Qwen2.5-0.5B-Instruct remains a smaller option. If your browser or policy blocks it, Plain English and Light edit still work. The application stores no document text between sessions. The browser may cache the neural model.
 
+## Prices and qualifications
+
+The local editor recognizes commas inside prices such as $13,500. It can separate a simple equipment price from a second requirement while keeping the amount intact. It leaves shared conditions in place. The review also flags changes to tentative findings, proposed actions and reliance on evidence. These checks are conservative and cannot establish that an edit is accurate.
+
 ## Financial wording and responsibility
 
 The editor now checks for reversals in payments, reimbursements and offsets. It also warns when a proposal turns a requirement into a completed action, introduces a new speaker or drops the distinction between an extra cost and a total. A rejected model suggestion can still receive a local edit. The local editor keeps billing periods together with their amounts. Review any change to a financial claim against the source.
