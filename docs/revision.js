@@ -30,7 +30,7 @@ function difference(a,b){
 const countWord='(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|double|triple|twice)';
 const writtenRE=new RegExp('\\b(?:'+countWord+'|percent|percentage)\\b','g');
 const written=x=>(x.toLowerCase().match(writtenRE)||[]).join('|');
-const units='(?:percentage points?|basis points?|percent|points?|dollars?|cents?|euros?|pounds?|rupees?|square (?:feet|meters?|metres?)|kilowatt[- ]hours?|kwh|kw|kilos?|kg|kilograms?|tons?|tonnes?|liters?|litres?|km|miles?|kilometres?|kilometers?|acres?|hectares?|seconds?|minutes?|hours?|days?|nights?|weeks?|months?|quarters?|years?|seasons?|units?|orders?|employees?|customers?|groups?|visitors?|vehicles?|repairs?|rooms?|tickets?|passes?|shifts?)';
+const units='(?:percentage points?|basis points?|percent|points?|dollars?|cents?|euros?|pounds?|rupees?|square (?:feet|meters?|metres?)|kilowatt[- ]hours?|kwh|kw|kilos?|kg|kilograms?|tons?|tonnes?|liters?|litres?|km|miles?|kilometres?|kilometers?|acres?|hectares?|seconds?|minutes?|hours?|days?|nights?|weeks?|months?|quarters?|years?|seasons?|units?|orders?|employees?|customers?|groups?|visitors?|vehicles?|repairs?|rooms?|tickets?|passes?|shifts?|shipments?|requests?|refunds?|packages?|trips?|pallets?|crates?|kits?|deliveries|containers?|accounts?|contracts?|bookings?|batches|visits?|routes?|projects?|machines?|sites?|loans?|displays?|replacements?|sessions?|calls?|drivers?|technicians?)';
 const boundRE=new RegExp('\\b(?:\\d+(?:[.,]\\d+)*|'+countWord+')(?:[ -](?:a |an |each |every |per )?'+units+')\\b','gi');
 const bound=x=>(x.match(boundRE)||[]).map(s=>s.toLowerCase().replace(/ (?:a|an|each|every|per) /,' per ')).join('|');
 const scope=x=>(x.toLowerCase().replace(/\bfrequently\b/g,'often').match(/\b(?:at most|at least|no more than|no less than|fewer than|more than|less than|up to|out of|nearly|around|usually|occasionally|sometimes|often|consistently|most|several|some|every|all|none|either|both|exactly|solely|exclusively|expected|projected|possibly|estimated|earlier than|later than|until|before|after|within|first|last|per cent)\b/g)||[]).sort().join('|');
@@ -80,12 +80,20 @@ function relationChecks(a,b){
  if(group(a)!==group(b))reasons.push('Check whether the claim still applies to the same group');
  const basis=s=>[...s.toLowerCase().matchAll(/\b(?:per|each|every) (tonne|liter|litre|kilogram|vehicle|shipment|kilometre|kilometer|mile|pallet|passenger|route|visit|box|trip|delivery|unit|week|month|year|hour|day)\b/g)].map(m=>m[1]).join('|');
  if(basis(a)!==basis(b)&&/\bper\s+\w+\s+per\b/i.test(a+' '+b))reasons.push('Check each part of the compound rate');
+ const recipient=s=>(s.toLowerCase().match(/\b(?:recommendations?|advice|proposals?) (?:to|from|for|by) (?:the |our )?(?:board|manager|staff|committee|owner|team|client|council|directors|management)\b/g)||[]).sort().join('|');
+ if(recipient(a)!==recipient(b))reasons.push('Check who gave the advice and who received it');
+ const commitment=s=>(s.toLowerCase().match(/\b(?:promises?|promised|pledges?|pledged|guarantees?|guaranteed|aims? to|intends? to|intended to|designed to)\b/g)||[]).sort().join('|');
+ if(commitment(a)!==commitment(b))reasons.push('Check whether a promise or intention became a result');
  const tests=[
+  [/\b(?:inconclusive|inconclusively)\b/i,'Check whether the evidence is still inconclusive'],
+  [/\b(?:unconfirmed|unverified|unproven)\b/i,'Check whether the evidence has been verified'],
+  [/\b(?:lack of|insufficient|not enough|inadequate)\b/i,'Check whether a shortage of evidence or resources was lost'],
+  [/\b(?:cost savings?|savings? in costs?)\b/i,'Check whether the savings still refer to costs'],
   [/\b(?:theoretical(?:ly)?|in theory)\b/i,'Check the theoretical status of the claim'],
   [/\b(?:alone|solely|exclusively)\b/i,'Check whether the amount applies only to this group'],
   [/\beffectively\b/i,'Check whether a practical effect became an absolute claim'],
   [/\b(?:significant|substantial|serious|major) (?:risk|danger|threat|chance|uncertainty)\b/i,'Check the strength of the risk assessment'],
-  [/\b(?:though|although|despite|even though|in spite of|albeit|nevertheless|yet|but|however)\b/i,'Check whether both sides of the comparison survived'],
+  [/\b(?:though|although|despite|even though|in spite of|albeit|nevertheless|even so|yet|but|however)\b/i,'Check whether both sides of the comparison survived'],
   [/\b(?:higher|greater|larger|more favourable|more favorable)\b/i,'Check the upper side of the comparison'],
   [/\b(?:lower|smaller|less favourable|less favorable)\b/i,'Check the lower side of the comparison'],
   [/\b(?:currently|at present|at this point in time|at the moment|now)\b/i,'Check whether the statement still describes the present'],
@@ -220,6 +228,28 @@ function protect(){
   return '';
  };
 }
+const directVerbs=[
+ [/\b(?:carry out|conduct|undertake|perform) (?:an inspection|a comparison|a calculation|a verification|an audit|an examination|a reassessment) of\b/g,phrase=>({
+  inspection:'inspect',comparison:'compare',calculation:'calculate',verification:'verify',audit:'audit',examination:'examine',reassessment:'reassess'
+ })[phrase.split(' ').at(-2)]],
+ [/\bmake (?:an adjustment|a modification) to\b/g,m=>m.includes('adjustment')?'adjust':'modify'],
+ [/\bprovide (?:an explanation|a description|a summary) of\b/g,m=>m.includes('explanation')?'explain':m.includes('description')?'describe':'summarize']
+];
+// Limit inflection changes to bare verbs following a modal or infinitive.
+// A split or compound subject can otherwise turn a plural verb into the wrong form.
+function simplifyActions(text){
+ for(const [pattern,replace] of directVerbs){
+  text=text.replace(pattern,(phrase,offset,whole)=>{
+   if(!/\b(?:will|might|may|could|must|can|would|shall|should|to) (?:not )?$/i.test(whole.slice(0,offset)))return phrase;
+   const rest=whole.slice(offset+phrase.length);
+   if(!/^ (?:the|a|an|its|their|our|each|all|both|every|this|these|those) /i.test(rest))return phrase;
+   if(/^(?:make |provide )/.test(phrase)&&/\b(?:to|for|by|on behalf of)\b/i.test(rest))return phrase;
+   if(/^ (?:the|a|an) (?:ability|need|right|means|opportunity|permission|request) to\b/i.test(rest))return phrase;
+   return replace(phrase);
+  });
+ }
+ return text;
+}
 const substitutions=[
  [/\b(currently|usually|often|sometimes|regularly) (carry out|conduct|undertake) (?:a review|an assessment|an evaluation|an analysis) of\b/g,(m,when)=>when+' '+(m.includes('review')?'review':m.includes('assessment')?'assess':m.includes('evaluation')?'evaluate':'analyse')],
  [/\b(is|are) (?:in the process of (?:evaluating|considering)|currently deciding) whether to\b/g,(m,v)=>v+(m.includes('currently')?' currently weighing':' considering')+' whether to'],
@@ -272,9 +302,16 @@ function sentence(src,mode){
  const old=mode==='decision'?E.apply(src).value:D.revise(src,mode);
  // A recommendation is not a decision. Keep that distinction in the fallback too.
  const base=/^We recommend (?:a |an |the )/.test(src)?src.replace(/^We recommend /,'Our recommendation is '):old;
- let s=base;
+ let s=simplifyActions(base);
  for(const [rx,rep] of substitutions)s=s.replace(rx,rep);
  if(!light){
+  // Keep the amount, billing interval and status together.
+  s=s.replace(/^The ((?:(?:total|annual|monthly|weekly|daily|initial|operating|capital|replacement|maintenance|installation|rental|labour|labor) ){0,2}cost) (of|for) ((?:the|a|an|each) [a-z-]+(?: [a-z-]+){0,4}) is estimated at ([$£€₹]\d[\d,.]*(?: (?:per|a|each) (?:day|week|month|year|unit))?)\.$/,
+   (all,kind,prep,item,value)=>/\b(?:if|or|and|only|unless|before|after|by|from|for|over|through|excluding|including|during)\b/.test(item)?all:'The estimated '+kind+' '+prep+' '+item+' is '+value+'.');
+  s=s.replace(/^(The|Our) results of (the|our) ((?:customer |staff |employee |annual |quarterly |pilot |field )?(?:survey|trial|test|audit|inspection|review)) (show|showed|indicate|indicated|suggest|suggested|confirm|confirmed|reveal|revealed) that ([^.!?]+)\.$/,
+   (all,a,b,study,verb,rest)=>a==='Our'&&b==='the'?all:cap(b)+' '+study+' results '+verb+' that '+rest+'.');
+  s=s.replace(/^((?:The|Our) (?:firm|business|company|division|team|office|department|store|branch|shop|warehouse|hotel|supplier|plant)) incurred ((?:(?:additional|total|operating|maintenance|labour|labor|repair|transport|storage|rental) ){0,2}costs) of ([$£€₹]\d[\d,.]*)( last (?:week|month|quarter|year))?\.$/,
+   (_,who,costs,amount,when)=>who+' incurred '+amount+' in '+costs+(when||'')+'.');
   // A separator within a price belongs to the price. Never detach a shared condition or timing phrase.
   s=s.replace(/^((?:The|A|An|Our|This) (?:[a-z-]+ ){0,3}(?:oven|machine|system|unit|vehicle|press|equipment|printer|freezer|building|facility|option|proposal|project|plan|model|installation)) (would|could|will) cost ([$£€₹](?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?) and \2 (need|require|add|take|allow|increase|reduce) ([a-z][a-z -]{2,68})\.$/,
     (all,sub,modal,amount,verb,item)=>/\b(?:if|as|and|or|until|after|before|during|because|unless|when|whenever|only|while|once|except|provided|subject|under|since|but|in|on|at|from|by|with|without|throughout|each|every|per|next|last|this|initially|annually|later|monthly|weekly|daily|whether|depending)\b/.test(item+' '+sub)?all:sub+' '+modal+' cost '+amount+'. It '+modal+' '+verb+' '+item+'.');
@@ -315,7 +352,10 @@ function sentence(src,mode){
  }
  s=cap(s);
  const safe=x=>!relationChecks(src,x).length&&D.intact(src,x)&&[measures,qualifiers,bound,written,scope,critical,statistic].every(key=>key(src)===key(x))&&changed(src,x);
- return safe(s)?s:safe(base)?base:src;
+ if(safe(s))return s;
+ // An earlier rule may have changed a condition. Try just the direct verb on the original.
+ const direct=simplifyActions(src);
+ return safe(direct)?direct:safe(base)?base:src;
 }
 function local(text,mode='decision'){
  const lock=protect(),log=[],checks=[];let changedCount=0,seen=0,locked=0;

@@ -8,6 +8,8 @@ Open http://127.0.0.1:8074/. No account or API key is required for local scores.
 
 ## Prices and qualifications
 
+The editor checks whether an edit turns a promise into a result, swaps the author and recipient of a recommendation, or drops a limitation on evidence. When a sentence has a clear actor and action, the fallback can shorten wording such as “will conduct an inspection of each unit” to “will inspect each unit.” Check the review notes for more complex wording and compare the draft with the original before using it.
+
 Check the review notes when an edit changes who owns an item, how long a claim applies, the group under discussion or how a rate is billed. A request can be received before it is logged. The editor now checks that distinction. Removing only the word “that” no longer counts as a successful neural revision.
 
 In the local and sentence-aligned editors, one double quotation or inline citation can share a paragraph with editable prose. When the boundaries are clear, the editor skips the entire sentence with the quotation or citation and can revise the surrounding sentences. The aligned editor leaves the protected sentence out of the model request. Tables, reference sections, and ambiguous or unfinished quotations retain broader protection. Review any unusual punctuation or citation format manually.

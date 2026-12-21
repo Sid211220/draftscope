@@ -1,5 +1,13 @@
 # Interpreting Draftscope results
 
+## Direct verbs and limits on claims
+
+Review of two flagged passages in the fourth study identified a switch in the apparent source of a recommendation and a promise presented as an achieved result. The live editor now checks those patterns. The study continues with its frozen editor and retains the affected passages in the results.
+
+On 12 artificial examples of direct verbs and cost descriptions, the new fallback matched all 12 expected revisions. It left 12 comparison sentences unchanged and raised the intended warnings on 10 deliberately flawed edits. Run `node research/check-actions.cjs` to repeat the checks. These examples were used during development.
+
+Replaying the same saved Qwen responses on four earlier fictional examples produced 17 edited sentences in both the previous and updated versions. These results do not establish improved detector scores or a general rate of meaning preservation. Model weights were unchanged.
+
 ## Third full study and review of the next editor
 
 The third frozen editor changed wording in every one of 100 new fictional reports. It accepted 807 model edits and 166 rule-based edits across 1,722 eligible sentences. Of the model edits, 333 came from the second pass. The other 749 eligible sentences stayed unchanged.
