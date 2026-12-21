@@ -1,5 +1,30 @@
 # Interpreting Draftscope results
 
+## Control comparison
+
+Would an AI score of zero establish human authorship? Local Neural gave an exact zero to 51 of 100 human-labelled finance answers and to all three new AI-generated business reports. TMR flagged all 20 historical letter openings as AI under the study threshold. The controls measure errors on original texts. They supply no evidence of score reduction after editing.
+
+| Local scorer | Human finance answers flagged / 100 | ChatGPT finance answers missed / 100 | 1902 excerpts flagged / 20 | New AI reports missed / 3 |
+|---|---:|---:|---:|---:|
+| Baseline | 5 | 1 | 0 | 3 |
+| Revision-aware | 5 | 1 | 0 | 3 |
+| Neural | 4 | 0 | 0 | 3 |
+| TMR | 23 | 0 | 20 | 0 |
+
+We fixed the sample and cutoff before scoring. A flag means an index of at least 50. This illustrative cutoff has no disciplinary significance. Each scorer read the same 223 texts once. The three related models report integer indices. TMR uses a continuous index averaged across token windows. These results cannot be used to infer a Turnitin score.
+
+We selected 100 questions from [HC3 finance](https://huggingface.co/datasets/Hello-SimpleAI/HC3) by hash from the held-out question split, excluding the earlier benchmark and duplicate texts. Both first answers had at least 120 words and the longer answer had at most 1.25 times the shorter answer's word count. We relied on the dataset labels. The three local style models trained on the same dataset family. They had 5,252 original training samples in equal classes and 1,366 held-out samples. The revision-aware and neural models also saw transformations of training samples. TMR training overlap is unknown.
+
+Sentence length varied more in the human-labelled answer for 73 questions and in the ChatGPT answer for 27. This pattern overlaps across groups. Each historical passage was the opening of a different letter from [George Horace Lorimer’s 1902 book](https://www.gutenberg.org/ebooks/21959) through the first paragraph ending at or after 300 words. These are 20 passages from one author. The three fictional business reports were produced separately by an OpenAI assistant outside the Qwen workflow. Neither set represents contemporary student writing.
+
+## Editor development
+
+The pretrained Qwen editor has received no weight updates in these runs. Local inference uses the installed model with editing instructions and review rules. No upload is used to train it. An edited AI draft retains its AI origin.
+
+The revised editor flagged 10 of 10 deliberately flawed sentence changes, up from 7. Both versions accepted all 7 accurate alternatives. Six constrained edits about pending actions now pass, up from zero. Reproduce the examples with `node research/check-evidence.cjs`. They were used to develop the rules.
+
+On the three new fictional reports in Decision memo mode, the old fallback made no edits. The new version rephrased one sentence in each of two reports and left the third unchanged. Review of both edits found the pending actions still pending. The three local style scores stayed identical on every report. These examples are development material and cannot count toward a fresh validation cohort.
+
 ## Direct verbs and limits on claims
 
 Review of two flagged passages in the fourth study identified a switch in the apparent source of a recommendation and a promise presented as an achieved result. The live editor now checks those patterns. The study continues with its frozen editor and retains the affected passages in the results.

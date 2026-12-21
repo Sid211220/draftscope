@@ -60,6 +60,14 @@ function transaction(s){
  if(passive)sides.reverse();
  return {kind,sides};
 }
+// Keep the same subject, tense and object. Never change half of a coordinated verb.
+function pendingForm(s){
+ const participle={receive:'received',confirm:'confirmed',send:'sent',approve:'approved',run:'run',check:'checked',sign:'signed',complete:'completed',issue:'issued',verify:'verified',choose:'chosen',review:'reviewed',decide:'decided'};
+ return s.replace(/^((?:We|I|They) have|(?:He|She|It) has|(?:The|Our) [a-z-]+(?: [a-z-]+)? has) yet to ([a-z]+) ((?:the|a|an|its|our|their) [a-z-]+(?: [a-z-]+){0,14})\.$/,(all,actor,verb,item)=>{
+  if(!Object.hasOwn(participle,verb)||/\b(?:and|or|but|to|if|unless|only|after|before|while|when|not|except|until)\b/.test(item))return all;
+  return actor+' not yet '+participle[verb]+' '+item+'.';
+ });
+}
 function relationChecks(a,b){
  const reasons=[];
  if(/\b(?:needs?|requires?)\b/i.test(a)&&/\b(?:is|are) (?:needed|required) by\b/i.test(b))
@@ -80,8 +88,15 @@ function relationChecks(a,b){
  if(group(a)!==group(b))reasons.push('Check whether the claim still applies to the same group');
  const basis=s=>[...s.toLowerCase().matchAll(/\b(?:per|each|every) (tonne|liter|litre|kilogram|vehicle|shipment|kilometre|kilometer|mile|pallet|passenger|route|visit|box|trip|delivery|unit|week|month|year|hour|day)\b/g)].map(m=>m[1]).join('|');
  if(basis(a)!==basis(b)&&/\bper\s+\w+\s+per\b/i.test(a+' '+b))reasons.push('Check each part of the compound rate');
- const recipient=s=>(s.toLowerCase().match(/\b(?:recommendations?|advice|proposals?) (?:to|from|for|by) (?:the |our )?(?:board|manager|staff|committee|owner|team|client|council|directors|management)\b/g)||[]).sort().join('|');
+ const recipient=s=>(s.toLowerCase().match(/\b(?:recommendations?|advice|proposals?) (?:to|from|for|by) (?:the |our )?(?:board|managers?|staff|committee|owners?|team|clients?|council|directors?|management|trustees?|chair|auditors?|investors?)\b/g)||[]).sort().join('|');
  if(recipient(a)!==recipient(b))reasons.push('Check who gave the advice and who received it');
+ const consent=s=>(s.toLowerCase().match(/\b(?:permission to|authori[sz](?:ed|ation)|approved|approval|pending approval|consent)\b/g)||[]).sort().join('|');
+ const samePending=pendingForm(a)===b;
+ if(!samePending&&consent(a)!==consent(b))reasons.push('Keep permission and approval separate from taking the action');
+ if(!samePending&&/\b(?:has|have|had) yet to\b/i.test(a)!==/\b(?:has|have|had) yet to\b/i.test(b))
+  reasons.push('Check whether a pending action became a completed one');
+ if(/\bwell-documented (?:the|our|their|its|a|an)\b/i.test(b)&&!/\bwell-documented (?:the|our|their|its|a|an)\b/i.test(a))
+  reasons.push('Use a verb to say who documented the evidence');
  const commitment=s=>(s.toLowerCase().match(/\b(?:promises?|promised|pledges?|pledged|guarantees?|guaranteed|aims? to|intends? to|intended to|designed to)\b/g)||[]).sort().join('|');
  if(commitment(a)!==commitment(b))reasons.push('Check whether a promise or intention became a result');
  const tests=[
@@ -162,13 +177,14 @@ function review(src,value){
  if(before!==after)reasons.push('Number, sign, currency or order changed'+difference(before,after));
  else if(!D.intact(src,value))reasons.push('Quote, source or citation changed');
  else if(measures(src)!==measures(value))reasons.push('Unit or time scale changed'+difference(measures(src),measures(value)));
- if(qualifiers(src)!==qualifiers(value))reasons.push('Negation, condition or certainty check'+difference(qualifiers(src),qualifiers(value)));
+ const pending=pendingForm(src),equivalent=pending!==src&&value===pending;
+ if(!equivalent&&qualifiers(src)!==qualifiers(value))reasons.push('Negation, condition or certainty check'+difference(qualifiers(src),qualifiers(value)));
  if(!D.consistent(src,value)&&names(src)!==names(value))reasons.push('Name or capitalized term changed'+difference(names(src),names(value)));
  const keys=t=>new Set(t.toLowerCase().match(/[\p{L}]{5,}/gu)||[]);
- const a=keys(src),b=keys(value),shared=[...a].filter(x=>b.has(x)).length;
+ const a=keys(equivalent?pending:src),b=keys(value),shared=[...a].filter(x=>b.has(x)).length;
  if(shared<.52*a.size)reasons.push('Key terms retained '+shared+'/'+a.size+' (minimum 52%)');
  if(/(?:<\|.*?\|>|\x60\x60\x60|^\s*(?:Here is|Answer:|Note:|Sure,|Paragraph:))/i.test(value))reasons.push('Extra model commentary or markup');
- if(!reasons.length&&!E.accept(src,value))reasons.push('Protected wording changed');
+ if(!reasons.length&&!E.accept(equivalent?pending:src,value))reasons.push('Protected wording changed');
  const n=D.count(src),m=D.count(value);
  if(m<n*.6||m>n*1.5)reasons.push('Length changed from '+n+' to '+m+' words (allowed 60–150%)');
  if(/[.!?]$/.test(src)&&!/[.!?”"]$/.test(value))reasons.push('Incomplete ending');
@@ -299,6 +315,8 @@ const substitutions=[
 function sentence(src,mode){
  if(!/[.!?]$/.test(src)||D.count(src)<4||src.length>2200)return src;
  const light=mode==='light';
+ const pending=pendingForm(src);
+ if(!light&&pending!==src&&!review(src,pending).length)return pending;
  const old=mode==='decision'?E.apply(src).value:D.revise(src,mode);
  // A recommendation is not a decision. Keep that distinction in the fallback too.
  const base=/^We recommend (?:a |an |the )/.test(src)?src.replace(/^We recommend /,'Our recommendation is '):old;
