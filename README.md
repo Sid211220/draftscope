@@ -8,6 +8,8 @@ Open http://127.0.0.1:8074/. No account or API key is required for local scores.
 
 ## Prices and qualifications
 
+Check the review notes when an edit changes who owns an item, how long a claim applies, the group under discussion or how a rate is billed. A request can be received before it is logged. The editor now checks that distinction. Removing only the word “that” no longer counts as a successful neural revision.
+
 In the local and sentence-aligned editors, one double quotation or inline citation can share a paragraph with editable prose. When the boundaries are clear, the editor skips the entire sentence with the quotation or citation and can revise the surrounding sentences. The aligned editor leaves the protected sentence out of the model request. Tables, reference sections, and ambiguous or unfinished quotations retain broader protection. Review any unusual punctuation or citation format manually.
 
 The review now checks for lost discounts, refund terms, payment timing, urgency, written signs and a split that can detach a second claim from its speaker.

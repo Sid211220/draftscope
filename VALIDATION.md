@@ -1,10 +1,22 @@
 # Interpreting Draftscope results
 
+## Third full study and review of the next editor
+
+The third frozen editor changed wording in every one of 100 new fictional reports. It accepted 807 model edits and 166 rule-based edits across 1,722 eligible sentences. Of the model edits, 333 came from the second pass. The other 749 eligible sentences stayed unchanged.
+
+Each of four local scorers recorded **0 of 100** at both the 90% and 95% relative reduction thresholds. Median reductions were 15.59% for Local Baseline, 19.09% for Local Neural, 9.09% for Local Revision-aware and 0.07% for TMR. A different group of reports was used for each study. Direct comparisons between medians cannot isolate the effect of an editor change. No Turnitin scores were available.
+
+All 100 pairs passed the automated number and citation check. Two of the first seven review notes recorded meaning failures, including the loss of a discount qualifier and a split attribution. Some notes cover only the flagged passages. The other 93 reports had no manual review at this checkpoint. These observations cannot establish a general failure rate.
+
+For development, four additional fictional examples gave the previous editor and candidate editors the same 32 sentences. Each example contained one quotation or citation. The previous editor protected entire paragraphs and changed 11 sentences. The next editor protected the four individual sentences and changed 20. In a subsequent comparison, stronger checks reduced that count to 17, including 11 model edits. The team kept the original prompt order because it preserved clearer wording in the reviewed cases. Development responses were reused across compatible configurations. These were editing tests without detector feedback. The next study uses fresh reports.
+
 ## Editing around quotations and citations
+
+After reviewing two reports in the fourth study, we added checks for missing trade-offs, comparative terms, cost restrictions and risk qualifiers. These changes apply to the live editor. The fourth study still uses its frozen version and records the original failures. These added checks require fresh evaluation.
 
 Eight synthetic paragraphs placed the same two editable sentences around eight different quotations and citations. With a simulated model returning the input, the previous editor changed zero of the 16 surrounding sentences. The updated local fallback changed all 16. Both editors kept all eight protected passages intact. A second simulated callback checked which sentences reached generation. It received only the surrounding prose. Run `node research/check-inline.cjs` to check the current behavior.
 
-On four preexisting development reports, replaying saved proposals still produced 30 wording changes in 55 eligible sentences, including 15 of 17 on the bakery example. These checks measure editing behavior on known examples. They provide no fresh estimate of model performance, detector results or accuracy of meaning. The third study continues to use its original frozen editor.
+On four preexisting development reports, replaying saved proposals with the first version of this change produced 30 wording changes in 55 eligible sentences, including 15 of 17 on the bakery example. These checks measure editing behavior on known examples. They provide no fresh estimate of model performance, detector results or accuracy of meaning. The third study used its original frozen editor.
 
 ## Second full study and later development work
 

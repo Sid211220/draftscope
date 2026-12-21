@@ -62,9 +62,34 @@ function transaction(s){
 }
 function relationChecks(a,b){
  const reasons=[];
+ if(/\b(?:needs?|requires?)\b/i.test(a)&&/\b(?:is|are) (?:needed|required) by\b/i.test(b))
+  reasons.push('Keep the direct statement of who needs the item');
+ if(/\b(?:their|our|its|his|her) [a-z]+\b/i.test(a)&&!/\b(?:their|our|its|his|her) [a-z]+\b/i.test(b))
+  reasons.push('Check whether ownership is still clear');
+ if(/,\s*(?:and|but|or|yet)\s+that\b/i.test(a)&&/\bthat\b.*,\s*(?:and|but|or|yet)\s+that\b/i.test(a)&&(b.match(/\bthat\b/gi)||[]).length<2)
+  reasons.push('Keep the two attributed claims explicit');
  if(/,\s*(?:and|but|or|yet)\s+that\b/i.test(a)&&/[.!?]\s+(?:(?:But|Or|Yet) )?That\b/i.test(b))
   reasons.push('Check whether both claims are still attributed to the speaker');
+ if(/\bmembers of the public\b/i.test(a)&&/\bpublic members\b/i.test(b))
+  reasons.push('Keep the meaning of members of the public');
+ if(/\b(?:has|have|had) received\b/i.test(a)&&!/\b(?:has|have|had) received\b/i.test(b))
+  reasons.push('Check receipt of the item and timing');
+ if(/\b(?:has|have|had) (?:made a decision|decided)\b/i.test(a)&&!/\b(?:has|have|had) (?:made a decision|decided)\b/i.test(b))
+  reasons.push('Keep the timing of the decision');
+ const group=s=>(s.toLowerCase().match(/\b(?:group|subset|selection|sample|handful|minority|majority) of\b/g)||[]).sort().join('|');
+ if(group(a)!==group(b))reasons.push('Check whether the claim still applies to the same group');
+ const basis=s=>[...s.toLowerCase().matchAll(/\b(?:per|each|every) (tonne|liter|litre|kilogram|vehicle|shipment|kilometre|kilometer|mile|pallet|passenger|route|visit|box|trip|delivery|unit|week|month|year|hour|day)\b/g)].map(m=>m[1]).join('|');
+ if(basis(a)!==basis(b)&&/\bper\s+\w+\s+per\b/i.test(a+' '+b))reasons.push('Check each part of the compound rate');
  const tests=[
+  [/\b(?:theoretical(?:ly)?|in theory)\b/i,'Check the theoretical status of the claim'],
+  [/\b(?:alone|solely|exclusively)\b/i,'Check whether the amount applies only to this group'],
+  [/\beffectively\b/i,'Check whether a practical effect became an absolute claim'],
+  [/\b(?:significant|substantial|serious|major) (?:risk|danger|threat|chance|uncertainty)\b/i,'Check the strength of the risk assessment'],
+  [/\b(?:though|although|despite|even though|in spite of|albeit|nevertheless|yet|but|however)\b/i,'Check whether both sides of the comparison survived'],
+  [/\b(?:higher|greater|larger|more favourable|more favorable)\b/i,'Check the upper side of the comparison'],
+  [/\b(?:lower|smaller|less favourable|less favorable)\b/i,'Check the lower side of the comparison'],
+  [/\b(?:currently|at present|at this point in time|at the moment|now)\b/i,'Check whether the statement still describes the present'],
+  [/\b(?:since|starting from)\b/i,'Check the start of the time period'],
   [/\b(?:immediate(?:ly)?|urgent(?:ly)?|without delay|right away)\b/i,'Check whether the urgency changed'],
   [/\b(?:negative|minus)\b/i,'Check whether the amount is negative'],
   [/\b(?:positive|plus)\b/i,'Check whether the amount is positive'],
@@ -114,6 +139,7 @@ function review(src,value){
   const crossed=common(left,proposedRight)+common(right,proposedLeft);
   if(crossed>=2&&crossed>common(left,proposedLeft)+common(right,proposedRight))reasons.push('Possible reversal of cause, condition or timing');
  }
+ if(words(src)!==words(value)&&words(src).split(' ').filter(w=>w!=='that').join(' ')===words(value).split(' ').filter(w=>w!=='that').join(' '))reasons.push('Only the word “that” changed');
  if(!changed(src,value))reasons.push('Only formatting, case or punctuation changed');
  const before=D.numbers(src).join('|'),after=D.numbers(value).join('|');
  const periods=x=>(x.toLowerCase().match(/\b(?:daily|weekly|monthly|quarterly|annually|hourly|yearly|morning|afternoon|evening|noon|midnight|saturdays?|sundays?|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|january|february|march|april|june|july|august|september|october|november|december)\b/g)||[]).sort().join('|');
@@ -195,6 +221,10 @@ function protect(){
  };
 }
 const substitutions=[
+ [/\b(currently|usually|often|sometimes|regularly) (carry out|conduct|undertake) (?:a review|an assessment|an evaluation|an analysis) of\b/g,(m,when)=>when+' '+(m.includes('review')?'review':m.includes('assessment')?'assess':m.includes('evaluation')?'evaluate':'analyse')],
+ [/\b(is|are) (?:in the process of (?:evaluating|considering)|currently deciding) whether to\b/g,(m,v)=>v+(m.includes('currently')?' currently weighing':' considering')+' whether to'],
+ [/\b(has|have|had) made (?:a|the) decision to\b/g,(_,v)=>v+' decided to'],
+ [/\bcurrently operates (a|an) ([a-z-]+(?: [a-z-]+)?) service on (weekdays|weekends)\./g,(m,article,which,when)=>article==='a'?'currently operates a '+when.slice(0,-1)+' '+which+' service.':m],
  [/\b(will|should|can|could|would|may|must|might) (?:carry out|conduct|undertake) (?:a review|an assessment|an evaluation|an analysis) of\b/g,(m,modal)=>modal+' '+(m.includes('review')?'review':m.includes('assessment')?'assess':m.includes('evaluation')?'evaluate':'analyse')],
  [/\bdue to the fact that\b/g,'because'],
  [/\b(?:in order|so as) to\b/g,'to'],
@@ -263,6 +293,9 @@ function sentence(src,mode){
     (_,sub,modal,amount,items)=>cap(items)+' for '+down(sub)+' '+modal+' cost '+amount+'.');
   s=s.replace(/^((?:Buying|Purchasing|Installing|Replacing|Renting|Leasing|Upgrading) (?:the|a|an) [a-z][a-z -]{1,34} (?:would|will|could|may) (?:cost|require) [$₹£€][\d,.]+) at the outset\.$/,
     (all,clause)=>/\b(?:and|or|before|after|not|except|only|when|until|from|since|while|to|for|by)\b/.test(clause)?all:'At the outset, '+clause[0].toLowerCase()+clause.slice(1)+'.');
+  // The present perfect matters for a count accumulated since a given month.
+  s=s.replace(/^((?:The|Our) [a-z][a-z -]{1,32} (?:has|have) received \d+ [a-z-]+(?: [a-z-]+){0,6}) since (January|February|March|April|May|June|July|August|September|October|November|December)\.$/,
+   (all,clause,month)=>/\b(if|after|before|only|until|and|or|during|when|that|which|because|from)\b/i.test(clause)?all:'Since '+month+', '+down(clause)+'.');
   // Move a date only on a simple completed transaction with a single time frame.
   s=s.replace(/^((?:The|Our) [a-z][a-z -]{1,36} (?:received|issued|processed|logged|sold|shipped|recorded|completed|approved|declined|rejected|ordered|reported|spent|paid) (?:[$£€₹]?\d[\d,.]*|[a-z]+)(?: [a-z-]+){0,7}) ((?:in (?:January|February|March|April|May|June|July|August|September|October|November|December)|last (?:week|month|quarter|year)))([.])$/,
     (all,clause,time)=>/\b(?:and|or|only|until|before|after|during|not|when|if|for|from|since|because|while|that|to|by)\b/.test(clause)?all:cap(time)+', '+down(clause)+'.');
